@@ -1,0 +1,24 @@
+name: UKDHesaplama
+options:
+  bundleIdPrefix: com.orhaniyespor
+  deploymentTarget:
+    iOS: "14.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  UKDHesaplama:
+    type: application
+    platform: iOS
+    sources:
+      - path: UKDHesaplama
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.orhaniyespor.ukd
+        PRODUCT_NAME: UKD Hesaplama
+        INFOPLIST_FILE: UKDHesaplama/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
