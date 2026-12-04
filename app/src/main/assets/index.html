@@ -555,6 +555,45 @@ button,a,select{touch-action:manipulation;-webkit-tap-highlight-color:transparen
           </div>
           <textarea id="bText" placeholder="Yedek verisi burada görünür / içe aktarmak için buraya yapıştırın"></textarea>
         </div>
+
+        <div class="panel" id="ghPanel">
+          <div class="ph"><h2>☁️ GitHub'a Otomatik Kayıt</h2><span class="pill" id="ghState">Kapalı</span></div>
+          <p class="small muted" style="margin-top:-6px">Açıkken her değişiklik birkaç saniye içinde GitHub'daki veri dosyanıza kendiliğinden yazılır. Başka bir cihazda aynı bilgilerle <b>GitHub'dan Yükle</b> derseniz tüm kayıtlar gelir. Anahtar yalnızca bu cihazda saklanır.</p>
+          <div class="form" style="max-width:620px">
+            <label for="ghRepo">Depo</label><input id="ghRepo" placeholder="kullanici/depo-adi" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <label for="ghPath">Dosya</label><input id="ghPath" placeholder="ukd-kayitlar.json" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <label for="ghBranch">Dal</label><input id="ghBranch" placeholder="main" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <label for="ghToken">Erişim anahtarı</label><input id="ghToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <label for="ghAuto">Otomatik kayıt</label><select id="ghAuto"><option value="on">Açık – her değişiklikte kaydet</option><option value="off">Kapalı</option></select>
+          </div>
+          <div class="btns" style="margin-top:12px">
+            <button class="btn green sm" id="ghSave">Ayarları Kaydet ve Bağlantıyı Dene</button>
+            <button class="btn blue sm" id="ghPushNow">Şimdi GitHub'a Kaydet</button>
+            <button class="btn ghost sm" id="ghPull">GitHub'dan Yükle</button>
+          </div>
+          <p class="small" id="ghMsg" style="margin:10px 0 0"></p>
+          <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">Erişim anahtarı nasıl alınır?</summary>
+            <ol class="small muted" style="margin:8px 0 0 18px;padding:0">
+              <li>Verileriniz için GitHub'da <b>özel (Private)</b> bir depo açın, örn. <i>ukd-kayitlar</i> (sporcu bilgileri herkese görünmesin).</li>
+              <li>github.com → Settings → Developer settings → <b>Fine-grained tokens</b> → Generate new token.</li>
+              <li>Repository access: yalnızca bu depo. Permissions → <b>Contents: Read and write</b>.</li>
+              <li>Oluşan anahtarı buraya yapıştırıp <b>Ayarları Kaydet</b>'e basın. Anahtarı kimseyle paylaşmayın.</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="panel">
+          <div class="ph"><h2>🗂️ Otomatik Yedekler</h2><span class="pill" id="snapCount">0</span></div>
+          <p class="small muted" style="margin-top:-6px">Program verilerin bir kopyasını her gün ve her büyük değişiklikte bu cihaza kendiliğinden kaydeder (son 15 kopya). Yanlışlıkla silinen bilgileri buradan geri getirebilirsiniz.</p>
+          <div class="tw"><table><thead><tr><th>Tarih</th><th class="num">Sporcu</th><th class="num">Turnuva</th><th></th></tr></thead><tbody id="snapRows"></tbody></table></div>
+        </div>
+
+        <div class="panel">
+          <div class="ph"><h2>📜 İşlem Kaydı</h2>
+            <div class="btns"><button class="btn ghost sm" id="logCopy">Kopyala</button></div></div>
+          <p class="small muted" style="margin-top:-6px">Yapılan her işlem tarih ve saatiyle kendiliğinden kaydedilir (son 500 işlem).</p>
+          <div class="tw" style="max-height:360px;overflow:auto"><table><thead><tr><th>Tarih / Saat</th><th>İşlem</th></tr></thead><tbody id="logRows"></tbody></table></div>
+        </div>
       </section>
 
       <footer>
@@ -615,7 +654,7 @@ const dateTxt = d => d ? new Date(d+'T00:00:00').toLocaleDateString('tr-TR') : '
 const nz=(a,b)=>(a===null||a===undefined)?b:a;
 const blankCurrent = () => ({editingId:null, playerId:'', name:'', ukd:'', tName:'', tDate:'', tPlace:'',
   rounds:[0,1,2].map(()=>({name:'',ukd:'',res:null}))});
-let S = {settings:{k:20,cap:350,ask:'ask'}, players:[], tournaments:[], current:blankCurrent()};
+let S = {settings:{k:20,cap:350,ask:'ask'}, players:[], tournaments:[], current:blankCurrent(), log:[]};
 try{
   const raw = localStorage.getItem(KEY) || localStorage.getItem('orhaniyespor-ukd-v1');
   if(raw){
@@ -627,7 +666,21 @@ try{
     }
   }
 }catch(e){}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(window.__cloudSync) window.__cloudSync(); }
+if(!Array.isArray(S.log)) S.log=[];
+function logEvent(text){ S.log.unshift({t:Date.now(), x:String(text).slice(0,200)}); if(S.log.length>500) S.log.length=500; autoSnapshot(true); }
+const SNAPKEY = KEY+'-snapshots';
+function readSnaps(){ try{ const a=JSON.parse(localStorage.getItem(SNAPKEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+let lastSnapAt = (readSnaps()[0]||{}).t||0;
+function autoSnapshot(important){
+  const now=Date.now(); const dayChanged = new Date(now).toDateString()!==new Date(lastSnapAt||0).toDateString();
+  if(!(dayChanged || (important && now-lastSnapAt>10*60*1000))) return;
+  if(!S.players.length && !S.tournaments.length) return;
+  try{ const a=readSnaps(); a.unshift({t:now, p:S.players.length, n:S.tournaments.length, d:{settings:S.settings,players:S.players,tournaments:S.tournaments}});
+    while(a.length>15) a.pop();
+    let txt=JSON.stringify(a); while(txt.length>3500000 && a.length>1){ a.pop(); txt=JSON.stringify(a); }
+    localStorage.setItem(SNAPKEY, txt); lastSnapAt=now; }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} autoSnapshot(false); if(window.__cloudSync) window.__cloudSync(); if(window.__ghSync) window.__ghSync(); }
 
 /* ---------------- Calculation ---------------- */
 function compute(t, k, cap){
@@ -815,8 +868,9 @@ $('saveT').onclick = ()=>{
     k:S.settings.k, cap:S.settings.cap, rounds:JSON.parse(JSON.stringify(c.rounds)), total:R.total, newUkd:R.newUkd, score:R.score, games:R.games, savedAt:Date.now()};
   const idx = S.tournaments.findIndex(t=>t.id===rec.id);
   if(idx>=0){ rec.k=S.tournaments[idx].k; rec.cap=S.tournaments[idx].cap; S.tournaments[idx]=rec; } else S.tournaments.push(rec);
+  logEvent(`${idx>=0?'Turnuva güncellendi':'Turnuva kaydedildi'}: ${rec.tName} – ${rec.playerName} (${R.games} tur, ${sgn(R.total)})`);
   c.editingId = rec.id; save(); renderCalc();
-  const upd = ()=>{ p.ukd = String(R.newUkd); save(); toast(`${p.name}: UKD ${R.newUkd} olarak güncellendi`); };
+  const upd = ()=>{ logEvent(`${p.name}: kayıtlı UKD ${p.ukd} → ${R.newUkd} güncellendi`); p.ukd = String(R.newUkd); save(); toast(`${p.name}: UKD ${R.newUkd} olarak güncellendi`); };
   if(R.newUkd!=null && String(R.newUkd)!==String(p.ukd) && R.games){
     if(S.settings.ask==='auto') upd();
     else if(S.settings.ask==='ask') dialog('Turnuva kaydedildi', `${p.name} adlı sporcunun kayıtlı UKD'si ${p.ukd} → ${R.newUkd} olarak güncellensin mi?`,
@@ -905,10 +959,10 @@ $('pSave').onclick = ()=>{
     const p=playerById(editingPlayer); Object.assign(p,data);
     S.tournaments.forEach(t=>{ if(t.playerId===p.id) t.playerName=p.name; });
     if(S.current.playerId===p.id){ S.current.name=p.name; }
-    toast('Sporcu güncellendi');
+    logEvent(`Sporcu güncellendi: ${p.name} (UKD ${p.ukd||'-'})`); toast('Sporcu güncellendi');
   } else {
     if(S.players.some(p=>p.name.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'))){ toast('Bu isimde bir sporcu zaten kayıtlı'); return; }
-    S.players.push(Object.assign({id:uid()},data)); toast('Sporcu kaydedildi');
+    S.players.push(Object.assign({id:uid()},data)); logEvent(`Sporcu eklendi: ${data.name} (UKD ${data.ukd||'-'})`); toast('Sporcu kaydedildi');
   }
   save(); resetPlayerForm(); renderPlayers();
 };
@@ -929,7 +983,7 @@ $('pRows').addEventListener('click', e=>{
     confirmDo('Sporcu silinsin mi?', `${p.name} silinecek${n?` ve ${n} kayıtlı turnuvası da kaldırılacak`:''}.`,'Sil',()=>{
       S.players=S.players.filter(x=>x.id!==p.id); S.tournaments=S.tournaments.filter(t=>t.playerId!==p.id);
       if(S.current.playerId===p.id) S.current.playerId='';
-      save(); renderPlayers(); toast('Sporcu silindi'); }); }
+      logEvent(`Sporcu silindi: ${p.name}${n?` (+${n} turnuva)`:''}`); save(); renderPlayers(); toast('Sporcu silindi'); }); }
 });
 
 /* =========== TURNUVA YÖNETİMİ =========== */
@@ -971,7 +1025,7 @@ $('tRows').addEventListener('click', e=>{
   if(b.dataset.dup){ S.current=Object.assign(blankCurrent(),{tName:t.tName,tDate:t.tDate,tPlace:t.tPlace,rounds:t.rounds.map(()=>({name:'',ukd:'',res:null}))});
     save(); go('sonuc'); toast('Turnuva bilgileri kopyalandı, sporcuyu seçin'); }
   if(b.dataset.tdel) confirmDo('Turnuva silinsin mi?', `"${t.tName}" (${t.playerName}) arşivden kaldırılacak.`, 'Sil', ()=>{
-    S.tournaments=S.tournaments.filter(x=>x.id!==t.id); if(S.current.editingId===t.id) S.current.editingId=null; save(); renderTournaments(); toast('Turnuva silindi'); });
+    S.tournaments=S.tournaments.filter(x=>x.id!==t.id); if(S.current.editingId===t.id) S.current.editingId=null; logEvent(`Turnuva silindi: ${t.tName} – ${t.playerName}`); save(); renderTournaments(); toast('Turnuva silindi'); });
 });
 $('tSetRounds').onclick = ()=>{
   const n=Math.max(1,Math.min(30,parseInt($('tRoundCount').value,10)||0)); const r=S.current.rounds;
@@ -1046,23 +1100,43 @@ $('dCopy').onclick = async ()=>{
 };
 
 /* =========== AYARLAR / YEDEK =========== */
-function renderSettings(){ $('sK').value=String(S.settings.k); $('sCap').value=String(S.settings.cap); $('sAsk').value=S.settings.ask; }
-$('sK').onchange=e=>{ S.settings.k=+e.target.value; save(); toast('K katsayısı '+S.settings.k+' olarak ayarlandı'); };
-$('sCap').onchange=e=>{ S.settings.cap=+e.target.value; save(); toast('Fark sınırı '+S.settings.cap); };
+function renderSettings(){ $('sK').value=String(S.settings.k); $('sCap').value=String(S.settings.cap); $('sAsk').value=S.settings.ask; renderSnaps(); renderLog(); if(window.__ghRender) window.__ghRender(); }
+const tsTxt = t => new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function renderLog(){
+  $('logRows').innerHTML = S.log.length ? S.log.map(e=>`<tr><td class="small" style="white-space:nowrap">${tsTxt(e.t)}</td><td>${esc(e.x)}</td></tr>`).join('')
+    : '<tr><td colspan="2" class="empty">Henüz işlem yok. Sporcu ekledikçe ve turnuva kaydettikçe burada görünür.</td></tr>';
+}
+function renderSnaps(){
+  const a=readSnaps(); $('snapCount').textContent=a.length+' kopya';
+  $('snapRows').innerHTML = a.length ? a.map((x,i)=>`<tr><td>${tsTxt(x.t)}</td><td class="num">${x.p}</td><td class="num">${x.n}</td><td class="num"><button class="btn ghost sm" data-snap="${i}">Geri Yükle</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">Henüz otomatik yedek yok. İlk kayıtla birlikte oluşur.</td></tr>';
+}
+$('snapRows').addEventListener('click', e=>{
+  const b=e.target.closest('[data-snap]'); if(!b) return; const x=readSnaps()[+b.dataset.snap]; if(!x) return;
+  confirmDo('Bu yedek geri yüklensin mi?', `${tsTxt(x.t)} tarihli yedek (${x.p} sporcu, ${x.n} turnuva) şimdiki verilerin yerine geçecek. Şimdiki durum da önce yedeklenir.`, 'Geri Yükle', ()=>{
+    lastSnapAt=0; autoSnapshot(true);
+    S.settings=Object.assign({k:20,cap:350,ask:'ask'}, x.d.settings||{}); S.players=x.d.players||[]; S.tournaments=x.d.tournaments||[];
+    logEvent(`Otomatik yedek geri yüklendi: ${tsTxt(x.t)}`); save(); renderSettings(); toast('Yedek geri yüklendi'); });
+});
+$('logCopy').onclick = async ()=>{ const t=S.log.map(e=>tsTxt(e.t)+'  '+e.x).join('\n')||'(boş)';
+  if(window.AndroidBridge && AndroidBridge.copyText(t)==='ok'){ toast('İşlem kaydı kopyalandı'); return; }
+  try{ await navigator.clipboard.writeText(t); toast('İşlem kaydı kopyalandı'); }catch(e){ toast('Kopyalanamadı'); } };
+$('sK').onchange=e=>{ S.settings.k=+e.target.value; logEvent('K katsayısı '+S.settings.k+' yapıldı'); save(); toast('K katsayısı '+S.settings.k+' olarak ayarlandı'); };
+$('sCap').onchange=e=>{ S.settings.cap=+e.target.value; logEvent('UKD fark sınırı '+S.settings.cap+' yapıldı'); save(); toast('Fark sınırı '+S.settings.cap); };
 $('sAsk').onchange=e=>{ S.settings.ask=e.target.value; save(); toast('Ayar kaydedildi'); };
 $('bExport').onclick = async ()=>{ const txt=JSON.stringify(S,null,1); $('bText').value=txt;
   try{ await navigator.clipboard.writeText(txt); toast('Yedek panoya kopyalandı'); }catch(e){ $('bText').select(); toast('Yedek aşağıda – seçip kopyalayın'); } };
 function importData(txt){
   try{ const d=JSON.parse(txt); if(!d||!Array.isArray(d.players)||!Array.isArray(d.tournaments)) throw 0;
     confirmDo('Yedek yüklensin mi?', `${d.players.length} sporcu ve ${d.tournaments.length} turnuva yüklenecek; mevcut verilerin yerine geçecek.`,'Yükle',()=>{
-      S={settings:Object.assign({k:20,cap:350,ask:'ask'},d.settings||{}), players:d.players, tournaments:d.tournaments, current:d.current||blankCurrent()};
-      save(); renderSettings(); toast('Yedek yüklendi'); });
+      const keepLog=S.log; autoSnapshot(true); S={settings:Object.assign({k:20,cap:350,ask:'ask'},d.settings||{}), players:d.players, tournaments:d.tournaments, current:d.current||blankCurrent(), log:Array.isArray(d.log)?d.log:keepLog};
+      logEvent(`Yedek yüklendi: ${d.players.length} sporcu, ${d.tournaments.length} turnuva`); save(); renderSettings(); toast('Yedek yüklendi'); });
   }catch(e){ toast('Geçersiz yedek verisi'); }
 }
 $('bImport').onclick = ()=> importData($('bText').value);
 $('bFile').onchange = e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('bText').value=r.result; importData(r.result); }; r.readAsText(f); e.target.value=''; };
 $('bReset').onclick = ()=> confirmDo('Tüm veriler silinsin mi?','Sporcular, turnuvalar ve açık hesaplama kalıcı olarak silinir. Önce yedek almanız önerilir.','Hepsini Sil',()=>{
-  S={settings:{k:20,cap:350,ask:'ask'},players:[],tournaments:[],current:blankCurrent()}; save(); renderSettings(); toast('Tüm veriler silindi'); });
+  autoSnapshot(true); lastSnapAt=0; const keepLog=S.log; S={settings:{k:20,cap:350,ask:'ask'},players:[],tournaments:[],current:blankCurrent(),log:keepLog}; logEvent('Tüm veriler silindi (öncesi otomatik yedeklendi)'); save(); renderSettings(); toast('Tüm veriler silindi'); });
 
 $('modal').addEventListener('click', e=>{ if(e.target.id==='modal') $('modal').classList.remove('open'); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('modal').classList.remove('open'); });
@@ -1074,16 +1148,17 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('modal').classL
   const setStatus=(st,msg)=>{ chip.className='cloud '+st; txt.textContent=msg; };
   const SEG=/^[A-Za-z0-9_\-.~:@+]{1,200}$/;
   const device = (()=>{ try{ let d=localStorage.getItem(KEY+'-device'); if(!d){ d=uid(); localStorage.setItem(KEY+'-device',d); } return d; }catch(e){ return uid(); } })();
-  let db=null, uidUser=null, readOnly=false, synced={}, ready={players:false,tournaments:false,settings:false}, draftReady=false;
+  let db=null, uidUser=null, readOnly=false, synced={}, ready={players:false,tournaments:false,settings:false,log:false}, draftReady=false;
   let timer=null, running=false, again=false, pendingRender=false, lastDraftTs=0, loadTimer=null;
   const clone=o=>JSON.parse(JSON.stringify(o));
-  const allReady=()=>ready.players&&ready.tournaments&&ready.settings;
+  const allReady=()=>ready.players&&ready.tournaments&&ready.settings&&ready.log;
 
   function desired(){
     const m={};
     S.players.forEach(p=>{ if(p&&SEG.test(p.id)) m['players/'+p.id]=JSON.stringify(p); });
     S.tournaments.forEach(t=>{ if(t&&SEG.test(t.id)) m['tournaments/'+t.id]=JSON.stringify(t); });
     m['config/settings']=JSON.stringify(S.settings);
+    m['config/log']=JSON.stringify({items:S.log.slice(0,500)});
     if(uidUser) m['data/users/'+uidUser+'/draft']=null; // ayrı yönetilir
     return m;
   }
@@ -1159,6 +1234,14 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('modal').classL
     if(uidUser && !SEG.test(uidUser)) uidUser=null;
     db.collection('players').onSnapshot(collSnap('players','players'), onErr);
     db.collection('tournaments').onSnapshot(collSnap('tournaments','tournaments'), onErr);
+    db.doc('config/log').onSnapshot(snap=>{
+      if(snap.exists){ const d=snap.data()||{}; const remote=Array.isArray(d.items)?d.items:[];
+        const seen=new Set(); const merged=[];
+        remote.concat(S.log).forEach(e=>{ if(!e) return; const k=e.t+'|'+e.x; if(!seen.has(k)){ seen.add(k); merged.push(e); } });
+        merged.sort((a,b)=>b.t-a.t); S.log=merged.slice(0,500); synced['config/log']=JSON.stringify(d); ready.log=true; persistLocal(); rerender(); }
+      else if(!snap.metadata.fromCache){ ready.log=true; }
+      markLoaded();
+    }, onErr);
     db.doc('config/settings').onSnapshot(snap=>{
       if(snap.exists){ S.settings=Object.assign({k:20,cap:350,ask:'ask'}, snap.data()); synced['config/settings']=JSON.stringify(snap.data()); ready.settings=true; persistLocal(); rerender(); }
       else if(!snap.metadata.fromCache){ ready.settings=true; }
@@ -1371,6 +1454,89 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('modal').classL
     try{ await downloads.save({filename:fn, data:body}); toast('Yedek dosyası kaydedildi'); }
     catch(e){ if(!(e&&e.code==='declined')) toast('Yedek kaydedilemedi'); }
   };
+})();
+
+
+/* =========== GITHUB'A OTOMATİK KAYIT =========== */
+(function github(){
+  const GHKEY = KEY+'-github';
+  let cfg = {repo:'', path:'ukd-kayitlar.json', branch:'main', token:'', auto:'on', last:0, lastErr:''};
+  try{ cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(GHKEY)||'{}')); }catch(e){}
+  let sha=null, timer=null, busy=false, again=false, lastSent=null;
+  const saveCfg=()=>{ try{ localStorage.setItem(GHKEY, JSON.stringify(cfg)); }catch(e){} };
+  const ready=()=>cfg.repo && /^[\w.-]+\/[\w.-]+$/.test(cfg.repo) && cfg.token && cfg.path;
+  const api=p=>`https://api.github.com/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
+  const hdr=()=>({'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+  function u8b64(str){ const u=new TextEncoder().encode(str); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+  function b64u8(b){ const bin=atob(b.replace(/\s/g,'')); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new TextDecoder().decode(u); }
+  function payload(){ return JSON.stringify({app:'Orhaniyespor UKD Hesaplama', kaydedildi:new Date().toISOString(), settings:S.settings, players:S.players, tournaments:S.tournaments, log:S.log.slice(0,500)}, null, 1); }
+  function say(t,kind){ const m=$('ghMsg'); if(m){ m.innerHTML=t; m.style.color = kind==='err'?'#ff9da1':kind==='ok'?'#7fe29a':''; } }
+  function errText(st, body){
+    if(st===401) return 'Erişim anahtarı geçersiz ya da süresi dolmuş.';
+    if(st===403) return 'Anahtarın bu depoya yazma izni yok (Contents: Read and write gerekli).';
+    if(st===404) return 'Depo bulunamadı ya da anahtarın bu depoya erişimi yok. Depo adını kontrol edin.';
+    if(st===409) return 'Dosya başka bir cihazdan aynı anda değişti; tekrar denenecek.';
+    if(st===422) return 'GitHub isteği kabul etmedi: '+esc((body&&body.message)||'');
+    return 'GitHub\'a ulaşılamadı (internet bağlantısını kontrol edin).';
+  }
+  async function getFile(){
+    const r = await fetch(api()+'?ref='+encodeURIComponent(cfg.branch||'main'), {headers:hdr(), cache:'no-store'});
+    if(r.status===404){ const j=await r.json().catch(()=>({})); if(/Not Found/i.test(j.message||'')){ const rr=await fetch(`https://api.github.com/repos/${cfg.repo}`,{headers:hdr()}); if(rr.ok) return null; } throw {st:404}; }
+    if(!r.ok) throw {st:r.status, body:await r.json().catch(()=>null)};
+    return r.json();
+  }
+  async function push(force){
+    if(!ready()) return;
+    if(busy){ again=true; return; }
+    const body=payload(); const core=body.replace(/"kaydedildi":"[^"]*",?/,'');
+    if(!force && core===lastSent) return;
+    busy=true; render('Kaydediliyor…');
+    try{
+      if(sha===null){ const f=await getFile(); sha = f ? f.sha : ''; }
+      const put = async ()=> fetch(api(), {method:'PUT', headers:Object.assign({'Content-Type':'application/json'},hdr()),
+        body:JSON.stringify(Object.assign({message:'Otomatik kayıt – '+new Date().toLocaleString('tr-TR'), content:u8b64(body), branch:cfg.branch||'main'}, sha?{sha}:{}))});
+      let r = await put();
+      if(r.status===409 || r.status===422){ const f=await getFile(); sha=f?f.sha:''; r=await put(); }
+      if(!r.ok) throw {st:r.status, body:await r.json().catch(()=>null)};
+      const j=await r.json(); sha=j.content&&j.content.sha||sha; lastSent=core; cfg.last=Date.now(); cfg.lastErr=''; saveCfg();
+      render(); if(force) say('✓ GitHub\'a kaydedildi: <b>'+esc(cfg.repo)+'/'+esc(cfg.path)+'</b>','ok');
+    }catch(e){ cfg.lastErr=errText(e&&e.st, e&&e.body); saveCfg(); render(); say('✗ '+cfg.lastErr,'err'); sha=null; }
+    finally{ busy=false; if(again){ again=false; schedule(); } }
+  }
+  function schedule(){ if(!ready() || cfg.auto!=='on') return; clearTimeout(timer); timer=setTimeout(()=>push(false), 4000); render('Bekliyor…'); }
+  window.__ghSync = schedule;
+  function render(state){
+    const pill=$('ghState'); if(!pill) return;
+    const on = ready() && cfg.auto==='on';
+    pill.textContent = state || (!ready()?'Kapalı':cfg.lastErr?'Hata':on?(cfg.last?'Açık · son kayıt '+new Date(cfg.last).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'Açık'):'Elle');
+    pill.style.background = cfg.lastErr ? 'rgba(227,38,47,.35)' : on ? 'rgba(52,195,90,.3)' : '';
+  }
+  window.__ghRender = ()=>{ $('ghRepo').value=cfg.repo; $('ghPath').value=cfg.path; $('ghBranch').value=cfg.branch; $('ghToken').value=cfg.token; $('ghAuto').value=cfg.auto; render(); if(cfg.lastErr) say('✗ '+cfg.lastErr,'err'); };
+  function readForm(){ cfg.repo=$('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''); cfg.path=$('ghPath').value.trim()||'ukd-kayitlar.json';
+    cfg.branch=$('ghBranch').value.trim()||'main'; cfg.token=$('ghToken').value.trim(); cfg.auto=$('ghAuto').value; sha=null; lastSent=null; saveCfg(); }
+  $('ghSave').onclick = async ()=>{
+    readForm(); if(!ready()){ say('Depo (kullanici/depo) ve erişim anahtarını girin.','err'); render(); return; }
+    say('Bağlantı deneniyor…');
+    try{ const f=await getFile(); sha=f?f.sha:''; say(f?'✓ Bağlantı başarılı. Depoda kayıt dosyası var: başka cihazdan geldiyseniz <b>GitHub\'dan Yükle</b>\'ye basın.':'✓ Bağlantı başarılı. İlk kayıt şimdi oluşturuluyor…','ok');
+      logEvent('GitHub otomatik kaydı ayarlandı: '+cfg.repo); save(); if(!f) await push(true); }
+    catch(e){ cfg.lastErr=errText(e&&e.st,e&&e.body); saveCfg(); say('✗ '+cfg.lastErr,'err'); }
+    render();
+  };
+  $('ghPushNow').onclick = ()=>{ readForm(); if(!ready()){ say('Önce depo ve erişim anahtarını girin.','err'); return; } push(true); };
+  $('ghPull').onclick = async ()=>{
+    readForm(); if(!ready()){ say('Önce depo ve erişim anahtarını girin.','err'); return; }
+    say('GitHub\'dan okunuyor…');
+    try{ const f=await getFile(); if(!f){ say('Depoda henüz kayıt dosyası yok.','err'); return; }
+      const d=JSON.parse(b64u8(f.content||'')); sha=f.sha;
+      if(!Array.isArray(d.players)||!Array.isArray(d.tournaments)) throw {st:0};
+      confirmDo('GitHub\'daki kayıtlar yüklensin mi?', `${d.players.length} sporcu ve ${d.tournaments.length} turnuva bu cihazdaki verilerin yerine geçecek (bu cihazın verisi önce otomatik yedeklenir). Son kayıt: ${d.kaydedildi?new Date(d.kaydedildi).toLocaleString('tr-TR'):'-'}`,'Yükle',()=>{
+        lastSnapAt=0; autoSnapshot(true);
+        S.settings=Object.assign({k:20,cap:350,ask:'ask'},d.settings||{}); S.players=d.players; S.tournaments=d.tournaments;
+        if(Array.isArray(d.log)) S.log=d.log; logEvent('GitHub\'dan kayıtlar yüklendi ('+d.players.length+' sporcu, '+d.tournaments.length+' turnuva)');
+        lastSent=null; save(); renderSettings(); say('✓ Kayıtlar yüklendi.','ok'); });
+    }catch(e){ say('✗ '+(e&&e.st?errText(e.st,e.body):'Kayıt dosyası okunamadı.'),'err'); }
+  };
+  if(ready() && cfg.auto==='on') setTimeout(()=>push(false), 3000);
 })();
 
 if(window.__PWA && 'serviceWorker' in navigator && location.protocol==='https:'){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} }

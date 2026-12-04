@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="UKD Hesapla">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png">
+<title>Orhaniyespor Satranç Kulübü – UKD Hesaplama Programı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#071027; --bg2:#0c1a3d; --panel:#0f2152; --panel2:#132a63; --line:rgba(90,150,255,.28); --glow:rgba(60,130,255,.45);
+  --ink:#eef3ff; --muted:#9fb2dc; --red:#e3262f; --red2:#ff4a4f; --gold:#f5c542; --green:#22a447; --amber:#f0a020;
+  --field:#f4f7ff; --fieldInk:#13204a; --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{background:#071027}
+body{font-family:Montserrat,system-ui,sans-serif;color:var(--ink);font-size:14.5px;line-height:1.45;min-height:100vh;
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(227,38,47,.35),transparent 60%),
+             radial-gradient(900px 600px at -10% 30%,rgba(40,100,255,.30),transparent 60%),
+             linear-gradient(180deg,var(--bg2),var(--bg))}
+a{color:#8fb8ff}
+button{font:inherit;cursor:pointer}
+.app{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+
+/* Header */
+.top{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.top img{width:92px;height:92px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--red),0 10px 30px rgba(0,0,0,.5)}
+.titles h1{margin:0;font-weight:900;font-size:clamp(20px,3.2vw,34px);letter-spacing:.01em;line-height:1.05;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff,#cfd9f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.titles .sub{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:6px 14px;border-radius:10px;border:1px solid var(--glow);
+  background:linear-gradient(180deg,rgba(30,70,170,.55),rgba(10,25,70,.7));box-shadow:0 0 18px rgba(60,130,255,.35)}
+.titles .sub b{font-weight:900;font-size:clamp(18px,2.4vw,26px);color:var(--gold);letter-spacing:.02em}
+.titles .sub span{font-weight:800;text-transform:uppercase;font-size:clamp(11px,1.4vw,15px)}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:start}
+nav.side{position:sticky;top:14px;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:18px;
+  border:1px solid rgba(227,38,47,.55);background:rgba(10,20,50,.55);box-shadow:0 0 22px rgba(227,38,47,.2)}
+nav.side a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:13.5px;line-height:1.2;
+  background:linear-gradient(180deg,rgba(40,60,110,.55),rgba(15,28,65,.75));border:1px solid rgba(255,255,255,.12);transition:.15s}
+nav.side a:hover{border-color:var(--glow);transform:translateX(2px)}
+nav.side a.on{border-color:var(--red2);background:linear-gradient(180deg,rgba(227,38,47,.45),rgba(120,15,25,.6));box-shadow:0 0 14px rgba(227,38,47,.45)}
+nav.side svg{width:28px;height:28px;flex:none}
+.content{min-width:0}
+
+/* Panels */
+.panel{background:linear-gradient(180deg,rgba(22,45,105,.72),rgba(12,27,68,.82));border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:0 0 0 1px rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.25);padding:16px;margin-bottom:16px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 14px;flex-wrap:wrap}
+.ph h2{margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:10px}
+.ph h2 svg{width:24px;height:24px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px}
+.form{display:grid;grid-template-columns:120px 1fr;gap:9px 10px;align-items:center}
+.form label{font-weight:700;font-size:13px;color:#dfe7ff}
+input,select,textarea{font:inherit;font-weight:600;width:100%;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.4);background:var(--field);color:var(--fieldInk)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+textarea{min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:500}
+
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:800;display:inline-flex;align-items:center;gap:7px;color:#fff;white-space:nowrap}
+.btn.green{background:linear-gradient(180deg,#34c35a,#1c8a3b);box-shadow:0 4px 14px rgba(34,164,71,.35)}
+.btn.red{background:linear-gradient(180deg,#ff4a4f,#c3141d);box-shadow:0 4px 14px rgba(227,38,47,.35)}
+.btn.gold{background:linear-gradient(180deg,#ffd760,#d9a520);color:#2a1d00}
+.btn.blue{background:linear-gradient(180deg,#3d7bff,#1d4fc9)}
+.btn.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn:hover{filter:brightness(1.1)}
+a.btn{text-decoration:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:800;color:#dfe7ff;text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(255,255,255,.04)}
+td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.03)}
+td.n{font-weight:800;color:#cfe0ff;width:34px}
+td input{padding:7px 9px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+select.res{width:66px;font-weight:900;text-align:center;border:0;color:#fff;background:#56637f;cursor:pointer}
+select.res.r1{background:var(--green)} select.res.r05{background:var(--amber)} select.res.r0{background:var(--red)}
+select.res option{background:#fff;color:#111}
+.trash{background:none;border:0;color:#c9d6f5;padding:6px;border-radius:8px}
+.trash:hover{color:var(--red2);background:rgba(227,38,47,.15)}
+.pos{color:#3ee070}.neg{color:#ff5b62}.zero{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:22px 8px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}
+
+/* Results strip */
+.results{border:1px solid rgba(255,80,90,.6);box-shadow:0 0 26px rgba(227,38,47,.25),0 0 0 1px rgba(255,255,255,.04) inset}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15)}
+.cell{display:flex;flex-direction:column;align-items:center;text-align:center;border-right:1px solid rgba(255,255,255,.12);background:rgba(10,22,58,.6)}
+.cell:last-child{border-right:0}
+.cell .h{padding:10px 6px 8px;font-weight:800;font-size:12.5px;line-height:1.2;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
+.cell .h svg{width:26px;height:26px}
+.cell .v{width:100%;margin-top:auto;background:linear-gradient(180deg,#f3f6ff,#cdd8f2);color:#0d1838;font-weight:900;font-size:clamp(17px,2vw,24px);padding:8px 4px;font-variant-numeric:tabular-nums}
+.cell .v.neg{color:#d3121b}.cell .v.pos{color:#13863a}
+.cell.crown .v{background:linear-gradient(180deg,#ffe27a,#e7b52c);color:#2a1d00}
+.cell.crown .h small{color:var(--gold);font-weight:700}
+.wdl{display:flex;height:8px;border-radius:5px;overflow:hidden;margin-top:12px;background:rgba(255,255,255,.08)}
+.wdl span{height:100%}
+
+/* KPI cards */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px}
+.kpi .k{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:22px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}
+.chart{background:rgba(5,12,35,.55);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px}
+.chart svg{display:block;width:100%;height:auto}
+
+.note{background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.4);border-radius:10px;padding:10px 12px;font-size:13px;color:#fbe7ad}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.searchrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.searchrow input,.searchrow select{width:auto;flex:1;min-width:160px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.feat .kpi h3{margin:0 0 6px;font-size:14px}
+.feat .kpi p{margin:0;font-size:13px;color:#cbd7f5}
+
+footer{display:flex;justify-content:center;margin-top:10px}
+.yetkili{display:inline-flex;align-items:center;gap:12px;padding:10px 26px;border-radius:12px;transform:skewX(-8deg);
+  background:linear-gradient(180deg,#e8252e,#9b0f17);border:1px solid #ff6a70;box-shadow:0 0 22px rgba(227,38,47,.45)}
+.yetkili > *{transform:skewX(8deg)}
+.yetkili span{font-weight:700;font-size:16px}
+.yetkili b{font-weight:900;font-style:italic;font-size:21px}
+
+/* Modal & toast */
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(2,6,20,.7);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal.open{display:flex}
+.modal .panel{max-width:460px;width:100%;margin:0;border-color:var(--glow)}
+.modal h3{margin:0 0 8px;font-size:17px}
+.modal p{margin:0 0 14px;color:#cbd7f5}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;transition:.25s;background:#fff;color:#0d1838;font-weight:700;padding:10px 16px;border-radius:10px;z-index:30;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.view{display:none}.view.on{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  nav.side{position:sticky;top:env(safe-area-inset-top);z-index:5;flex-direction:row;overflow-x:auto;padding:8px;border-radius:14px;backdrop-filter:blur(8px);background:rgba(7,16,39,.88)}
+  nav.side a{flex:none;font-size:12px;padding:8px 10px}
+  nav.side svg{width:22px;height:22px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  td input[data-f=ukd]{min-width:72px}
+  td input[data-f=name]{min-width:140px}
+  .strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cell{border-bottom:1px solid rgba(255,255,255,.12)}
+  .cell.crown{grid-column:span 2}
+}
+@media (max-width:560px){
+  .top img{width:64px;height:64px}
+  .form{grid-template-columns:1fr}
+  .form label{margin-bottom:-4px}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cell .h{min-height:64px}
+  .yetkili b{font-size:18px}
+  #roundsPanel thead{display:none}
+  #roundRows tr[data-i]{display:grid;grid-template-columns:28px 1fr 84px 66px 36px;grid-template-areas:"n name name name del" "n ukd res dl dl";gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+  #roundRows tr[data-i] td{padding:0;border:0;width:auto!important;min-width:0}
+  #roundRows td:nth-child(1){grid-area:n}#roundRows td:nth-child(2){grid-area:name}#roundRows td:nth-child(3){grid-area:ukd}
+  #roundRows td:nth-child(4){grid-area:res}#roundRows td:nth-child(5){grid-area:dl;text-align:left}#roundRows td:nth-child(6){grid-area:del}
+  #roundRows td input{min-width:0!important}
+}
+
+/* ---- Ana tema: tasarım görseli ---- */
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 62%,rgba(227,38,47,.55) 62.4%,rgba(227,38,47,.15) 70%,transparent 70.5%),
+             linear-gradient(115deg,transparent 72%,rgba(255,255,255,.18) 72.3%,transparent 73.5%)}
+body::after{content:"";position:fixed;left:-20%;right:-20%;bottom:-2px;height:34vh;z-index:0;pointer-events:none;opacity:.35;
+  background:repeating-conic-gradient(#dfe6f5 0 25%,#0a1022 0 50%) 0 0/80px 80px;
+  transform:perspective(500px) rotateX(58deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(to top,#000 10%,transparent 90%);mask-image:linear-gradient(to top,#000 10%,transparent 90%)}
+.top{position:relative;justify-content:center;text-align:center;min-height:200px;padding:6px 0 4px}
+.top .logo-link{position:absolute;left:0;top:0}
+.top .logo-link img{width:150px;height:150px}
+.top .pieces{position:absolute;right:-18px;top:-18px;height:230px;width:auto;border-radius:0;box-shadow:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 35%),linear-gradient(to top,transparent,#000 30%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 35%),linear-gradient(to top,transparent,#000 30%);mask-composite:intersect}
+.trow{display:flex;align-items:center;justify-content:center;gap:12px}
+.laurel{width:38px;height:78px;flex:none}.laurel.r{transform:scaleX(-1)}
+.titles h1{font-size:clamp(22px,3.6vw,46px);text-shadow:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+.redline{height:4px;width:min(520px,80%);margin:10px auto 0;border-radius:4px;background:linear-gradient(90deg,transparent,#ff3b42,#fff,#ff3b42,transparent);box-shadow:0 0 14px #ff3b42}
+.titles .sub{margin-top:14px;padding:10px 20px;gap:14px;border-radius:14px;border:2px solid #3f86ff;
+  background:linear-gradient(180deg,rgba(22,52,130,.85),rgba(8,22,64,.9));box-shadow:0 0 22px rgba(63,134,255,.6),inset 0 0 18px rgba(63,134,255,.25)}
+.titles .sub div{display:flex;flex-direction:column;align-items:center;line-height:1}
+.titles .sub b{font-size:clamp(30px,4.2vw,54px);font-style:italic;background:linear-gradient(180deg,#ffe58a,#e2a316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.titles .sub span{margin-top:4px;font-size:clamp(12px,1.8vw,22px);font-weight:900}
+.titles .sub .ic{width:46px;height:38px;flex:none}.titles .sub .calc{width:40px;height:40px}
+nav.side{border-width:2px}
+.home{position:relative;border-radius:18px;overflow:hidden;border:2px solid rgba(63,134,255,.6);box-shadow:0 0 30px rgba(63,134,255,.35);max-width:820px;margin:0 auto}
+.home img{display:block;width:100%;height:auto}
+.home a{position:absolute;border-radius:12px;outline:2px solid transparent;transition:.15s}
+.home a:hover,.home a:focus-visible{outline-color:#f5c542;background:rgba(245,197,66,.12);box-shadow:0 0 18px rgba(245,197,66,.5)}
+body.on-home .top{display:none}
+.home-hint{text-align:center;color:#cbd7f5;font-weight:600;font-size:13px;margin:12px 0 4px}
+@media (max-width:980px){
+  .top{min-height:0;flex-direction:column;gap:6px}
+  .top .logo-link{position:static}.top .logo-link img{width:96px;height:96px}
+  .top .pieces{display:none}
+  .laurel{width:24px;height:52px}
+}
+
+.crbig{display:block;width:100%;margin-top:12px;padding:16px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);cursor:pointer;
+  background:linear-gradient(180deg,#2a2d33,#16181c);color:#fff;font-weight:800;font-size:clamp(14px,1.8vw,18px);letter-spacing:.03em;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.crbig:hover{border-color:var(--gold)}
+.formula{margin-top:14px;padding:14px;border-radius:12px;background:rgba(5,12,35,.6);border:1px dashed rgba(245,197,66,.55);text-align:center}
+.formula .f1{font-weight:800;color:var(--gold);font-size:clamp(13px,1.6vw,16px)}
+.formula .f2{font-weight:900;font-size:clamp(15px,2.1vw,21px);margin-top:6px;font-variant-numeric:tabular-nums}
+.formula .f3{font-size:12.5px;color:var(--muted);margin-top:6px}
+.formula .warn{margin-top:8px;color:#ffb3b6;font-size:13px;font-weight:700}
+.calc-line{display:block;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(245,197,66,.9)}100%{box-shadow:0 0 0 18px rgba(245,197,66,0)}}
+.info h3{margin:18px 0 6px;font-size:16px;color:#fff}
+.info p,.info li{color:#cbd7f5}
+.info ol,.info ul{padding-left:22px;margin:6px 0}
+.info li{margin:4px 0}
+.ukdf{display:block;text-align:center;font-weight:900;font-size:clamp(15px,2.2vw,22px);margin:14px 0;padding:14px;border-radius:12px;background:rgba(5,12,35,.6);border:1px solid rgba(245,197,66,.5);color:var(--gold)}
+.faq details{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;margin:8px 0;overflow:hidden}
+.faq summary{cursor:pointer;padding:13px 14px;font-weight:800;color:#7fe29a;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;color:#fff}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0;padding:0 14px 14px}
+
+.cloud{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:800;
+  background:rgba(7,16,39,.92);border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 20px rgba(0,0,0,.4);backdrop-filter:blur(6px);cursor:default;max-width:calc(100vw - 24px)}
+.cloud i{width:9px;height:9px;border-radius:50%;background:#9fb2dc;flex:none}
+.cloud.ok i{background:#34c35a;box-shadow:0 0 8px #34c35a}
+.cloud.busy i{background:#f5c542;animation:pulse 1s infinite}
+.cloud.warn i{background:#ff4a4f}
+@keyframes pulse{50%{opacity:.3}}
+.ro-note{display:none;margin-bottom:12px}
+body.readonly .ro-note{display:block}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:980px){ input,select,textarea{font-size:16px} .cloud{bottom:calc(10px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right))} footer{margin-bottom:44px} }
+
+.xpanel{max-width:560px!important;max-height:92vh;overflow:auto}
+.modal .panel{background:linear-gradient(180deg,#14306f,#0a1a45)}
+.xgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.xt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(180deg,rgba(40,70,140,.6),rgba(12,27,68,.85));color:#fff;text-align:center}
+.xt span{font-size:28px;line-height:1}.xt b{font-size:14px}.xt small{font-size:11px;color:#b9c8ec;font-weight:600}
+.xt:hover{border-color:var(--gold);box-shadow:0 0 14px rgba(245,197,66,.35)}
+.xt[disabled]{opacity:.45;cursor:not-allowed}
+.xsub{margin-top:14px;padding:12px;border-radius:12px;background:rgba(5,12,35,.6);border:1px solid rgba(255,255,255,.12)}
+.xsub.err{border-color:rgba(255,74,79,.6);color:#ffc2c4}.xsub.ok{border-color:rgba(52,195,90,.6);color:#c8f5d4}
+@media (max-width:560px){ .xgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+.home a,nav.side a,.btn,.xt,[data-export],.crbig{cursor:pointer}
+</style>
+</head>
+<body>
+<div id="bootWarn" style="position:fixed;top:0;left:0;right:0;z-index:99;background:#fff4d6;color:#3a2a00;font:15px/1.5 Arial,sans-serif;padding:16px 18px;border-bottom:3px solid #e3262f;max-height:100vh;overflow:auto">
+  <b style="font-size:17px">Uygulama başlatılamadı.</b>
+  <p style="margin:6px 0">Dosya büyük olasılıkla bir <b>önizleme ekranında</b> açıldı (WhatsApp, e-posta, Dosyalar önizlemesi). Önizlemeler programları çalıştırmaz. Dosyayı bir tarayıcıda açın:</p>
+  <ul style="margin:4px 0 8px 18px;padding:0">
+    <li><b>Bilgisayar (Windows/Mac):</b> Dosyayı indirip çift tıklayın ya da Chrome, Edge, Firefox veya Safari penceresine sürükleyin.</li>
+    <li><b>Android telefon/tablet:</b> Dosyayı indirin, <i>Dosyalar</i> uygulamasında dosyaya dokunup <b>Chrome ile aç</b>'ı seçin.</li>
+    <li><b>iPhone/iPad:</b> iOS, indirilen HTML dosyalarını yalnızca önizler. Programı web bağlantısıyla açın (gönderen kişiden bağlantıyı isteyin).</li>
+  </ul>
+  <p style="margin:0;font-size:13px;color:#6b5500" id="bootErr">Tarayıcınız çok eskiyse güncelleyin (Chrome, Edge, Firefox, Safari 14 ve üzeri).</p>
+</div>
+<noscript><style>#bootWarn{display:block!important}</style></noscript>
+<div class="app">
+
+  <header class="top">
+    <a href="#anasayfa" class="logo-link" title="Ana Sayfa"><img src="logo.png" alt="Orhaniyespor Bilim ve Satranç Takımı logosu"></a>
+    <div class="titles">
+      <div class="trow"><svg class="laurel" viewBox="0 0 60 120" aria-hidden="true"><g fill="#e6b53c"><path d="M48 118C20 100 10 70 18 30" stroke="#e6b53c" stroke-width="3" fill="none"/><ellipse cx="14" cy="34" rx="5" ry="11" transform="rotate(-20 14 34)"/><ellipse cx="11" cy="56" rx="5" ry="11" transform="rotate(-35 11 56)"/><ellipse cx="14" cy="78" rx="5" ry="11" transform="rotate(-50 14 78)"/><ellipse cx="24" cy="98" rx="5" ry="11" transform="rotate(-65 24 98)"/><ellipse cx="30" cy="40" rx="4.5" ry="10" transform="rotate(25 30 40)"/><ellipse cx="30" cy="62" rx="4.5" ry="10" transform="rotate(15 30 62)"/><ellipse cx="34" cy="84" rx="4.5" ry="10" transform="rotate(5 34 84)"/><ellipse cx="18" cy="14" rx="4.5" ry="10"/></g></svg><h1>Orhaniyespor<br>Satranç Kulübü</h1><svg class="laurel r" viewBox="0 0 60 120" aria-hidden="true"><g fill="#e6b53c"><path d="M48 118C20 100 10 70 18 30" stroke="#e6b53c" stroke-width="3" fill="none"/><ellipse cx="14" cy="34" rx="5" ry="11" transform="rotate(-20 14 34)"/><ellipse cx="11" cy="56" rx="5" ry="11" transform="rotate(-35 11 56)"/><ellipse cx="14" cy="78" rx="5" ry="11" transform="rotate(-50 14 78)"/><ellipse cx="24" cy="98" rx="5" ry="11" transform="rotate(-65 24 98)"/><ellipse cx="30" cy="40" rx="4.5" ry="10" transform="rotate(25 30 40)"/><ellipse cx="30" cy="62" rx="4.5" ry="10" transform="rotate(15 30 62)"/><ellipse cx="34" cy="84" rx="4.5" ry="10" transform="rotate(5 34 84)"/><ellipse cx="18" cy="14" rx="4.5" ry="10"/></g></svg></div>
+      <div class="redline"></div>
+      <div class="sub">
+        <svg class="ic" viewBox="0 0 40 32" aria-hidden="true"><g fill="#fff"><rect x="1" y="20" width="5" height="11" rx="1"/><rect x="8" y="14" width="5" height="17" rx="1"/><rect x="15" y="8" width="5" height="23" rx="1"/><circle cx="30" cy="6" r="4"/><path d="M26 12h8l-2 9h-4zM23 25h14v6H23z"/></g></svg>
+        <div><b>UKD</b><span>Hesaplama Programı</span></div>
+        <svg class="ic calc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7" y="5.5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" stroke-width="2.8" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <img class="pieces" src="pieces-r.jpg" alt="" aria-hidden="true">
+  </header>
+
+  <div class="layout">
+    <nav class="side" id="nav">
+      <a href="#anasayfa" data-r="anasayfa">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg>
+        Ana Sayfa</a>
+      <a href="#sporcu" data-r="sporcu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#fff"/><path d="M14 10l6-6M17 4h3v3"/></svg>
+        Sporcu Kaydı</a>
+      <a href="#turnuva" data-r="turnuva">
+        <svg viewBox="0 0 24 24" fill="#f5c542"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.4 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 13 5 5 0 0 1 4 8V6h3zm0 5V8H6a3 3 0 0 0 1 2zm10 0v2a3 3 0 0 0 1-2z"/></svg>
+        Turnuva ve<br>Tur Yönetimi</a>
+      <a href="#sonuc" data-r="sonuc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.5" width="8" height="3.5" fill="#fff"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke-width="2.6" stroke-linecap="round"/></svg>
+        Sonuç Girişi<br>(1 / 0 / ½)</a>
+      <a href="#ukd" data-r="ukd">
+        <svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="17" rx="1"/></svg>
+        UKD Hesaplama<br>(Tahmini)</a>
+      <a href="#detay" data-r="detay">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M11 3v10h10A10 10 0 1 1 11 3z"/><path d="M13 1a10 10 0 0 1 10 10H13z" opacity=".7"/></svg>
+        Detaylı<br>Turnuva Sonuçları</a>
+      <a href="#bilgi" data-r="bilgi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.3" fill="#fff" stroke="none"/></svg>
+        UKD Hakkında<br>(Nasıl Hesaplanır?)</a>
+      <a href="#ayarlar" data-r="ayarlar">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 16.5 12 3.5 3.5 0 0 1 13 15.5z" transform="translate(-1 0)"/></svg>
+        Hızlı, Kolay<br>ve Güvenilir</a>
+    </nav>
+
+    <main class="content">
+      <div class="note ro-note">Bu sayfayı görüntüleme yetkisiyle açtınız: verileri görebilirsiniz ama değişiklikler buluta kaydedilmez. Düzenleme için sayfa sahibinden "Katkıda bulunan" yetkisi isteyin.</div>
+
+      <!-- ============ ANA SAYFA (tasarım görseli) ============ -->
+      <section class="view" id="v-anasayfa">
+        <div class="home"><img src="poster.jpg" alt="Orhaniyespor Satranç Kulübü UKD Hesaplama Programı tanıtım görseli"><a href="#sporcu" title="Sporcu Kaydı" aria-label="Sporcu Kaydı" style="left:3.35%;top:30.70%;width:19.14%;height:5.18%"></a><a href="#turnuva" title="Turnuva ve Tur Yönetimi" aria-label="Turnuva ve Tur Yönetimi" style="left:2.87%;top:36.28%;width:20.10%;height:5.18%"></a><a href="#sonuc" title="Sonuç Girişi" aria-label="Sonuç Girişi" style="left:2.55%;top:41.87%;width:20.81%;height:5.74%"></a><a href="#ukd" title="UKD Hesaplama" aria-label="UKD Hesaplama" style="left:2.55%;top:48.09%;width:21.21%;height:5.50%"></a><a href="#detay" title="Detaylı Turnuva Sonuçları" aria-label="Detaylı Turnuva Sonuçları" style="left:2.79%;top:54.07%;width:21.77%;height:5.90%"></a><a href="#ayarlar" title="Hızlı, Kolay ve Güvenilir" aria-label="Hızlı, Kolay ve Güvenilir" style="left:3.03%;top:60.13%;width:22.49%;height:6.22%"></a><a href="#sporcu" title="Sporcu Girişi paneli" aria-label="Sporcu Girişi paneli" style="left:30.70%;top:39.47%;width:24.32%;height:9.97%"></a><a href="#turnuva" title="Turnuva Bilgileri paneli" aria-label="Turnuva Bilgileri paneli" style="left:31.50%;top:49.44%;width:23.52%;height:11.16%"></a><a href="#sonuc" title="Tur Ekleme paneli" aria-label="Tur Ekleme paneli" style="left:54.63%;top:39.47%;width:31.50%;height:19.54%"></a><a href="#ukd" title="Turnuva Sonuçları" aria-label="Turnuva Sonuçları" style="left:23.92%;top:68.58%;width:73.37%;height:19.94%"></a><a href="#detay" title="UKD Hesaplama Programı" aria-label="UKD Hesaplama Programı" style="left:26.71%;top:15.55%;width:53.83%;height:12.36%"></a><a href="#sonuc" title="Laptop ekranı" aria-label="Laptop ekranı" style="left:30.30%;top:30.70%;width:55.82%;height:8.77%"></a></div>
+        <p class="home-hint">Görseldeki bloklara dokunarak ilgili bölüme geçebilirsiniz.</p>
+        <div class="btns" style="justify-content:center;margin-bottom:16px">
+          <a class="btn red" href="#sonuc">▶ Hesaplamaya Başla</a><a class="btn blue" href="#sporcu">Sporcu Kaydı</a><a class="btn gold" href="#detay">Detaylı Sonuçlar</a><a class="btn ghost" href="#bilgi">UKD Nasıl Hesaplanır?</a>
+        </div>
+      </section>
+
+      <!-- ============ HESAPLAMA (Sonuç Girişi + UKD Hesaplama) ============ -->
+      <section class="view" id="v-hesap">
+        <div class="grid2">
+          <div>
+            <div class="panel">
+              <div class="ph"><h2><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg>Sporcu Girişi</h2>
+                <a class="btn ghost sm" href="#sporcu">Sporcu Kaydı ›</a></div>
+              <div class="form">
+                <label for="cPlayerSel">Kayıtlı Sporcu</label>
+                <select id="cPlayerSel"></select>
+                <label for="cName">Adı Soyadı :</label>
+                <input id="cName" placeholder="Örn. Ahmet Yılmaz" autocomplete="off">
+                <label for="cUkd">UKD Puanı :</label>
+                <input id="cUkd" type="number" inputmode="numeric" min="0" max="3000" placeholder="Örn. 1623">
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2" stroke-linecap="round"/></svg>Turnuva Bilgileri</h2>
+                <span class="pill" id="editBadge" style="display:none">Kayıtlı turnuva düzenleniyor</span></div>
+              <div class="form">
+                <label for="cTName">Turnuva Adı :</label><input id="cTName" placeholder="Örn. İnegöl Açık Satranç Turnuvası">
+                <label for="cTDate">Turnuva Tarihi :</label><input id="cTDate" type="date">
+                <label for="cTPlace">Turnuva Yeri :</label><input id="cTPlace" placeholder="Örn. İnegöl / Bursa">
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="roundsPanel">
+            <div class="ph"><h2><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>Tur Ekleme</h2>
+              <div class="btns"><button class="btn green" id="addRound">＋ Tur Ekle</button></div></div>
+            <div class="tw">
+              <table>
+                <thead><tr><th>Tur</th><th>Rakip Sporcu (Adı Soyadı)</th><th>Rakip UKD</th><th>Sonuç</th><th class="num">Değişim</th><th></th></tr></thead>
+                <tbody id="roundRows"></tbody>
+              </table>
+            </div>
+            <div class="btns" style="margin-top:12px">
+              <button class="btn red" id="calcTotal">🧮 Toplam Hesapla</button>
+              <button class="btn ghost sm" id="clearRounds">Temizle</button>
+            </div>
+            <button class="crbig" id="crToggle">SONUÇLARI CHESS-RESULTS.COM'DAN GETİR</button>
+            <div id="crBox" style="display:none;margin-top:12px">
+              <div class="note"><b>Nasıl yapılır?</b> <a href="https://chess-results.com" target="_blank" rel="noopener">chess-results.com</a>'da turnuvayı açın, sporcunun adına tıklayıp <i>oyuncu kartı</i> sayfasına gidin. Sayfayı seçip kopyalayın (Ctrl+A, Ctrl+C), aşağıya yapıştırın ve <b>Aktar</b>'a basın.</div>
+              <textarea id="crText" style="margin-top:10px" placeholder="Chess-Results oyuncu kartı içeriğini buraya yapıştırın…"></textarea>
+              <div class="btns" style="margin-top:8px"><button class="btn blue sm" id="crImport">Aktar</button><button class="btn ghost sm" id="crCancel">Vazgeç</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel results" id="resultsPanel">
+          <div class="ph" style="justify-content:center"><h2><svg viewBox="0 0 24 24" fill="#f5c542"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.4 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 13 5 5 0 0 1 4 8V6h3z"/></svg>Turnuva Sonuçları</h2></div>
+          <div class="strip">
+            <div class="cell"><div class="h"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 3h6v6H3zM15 3h6v6h-6zM9 9h6v6H9zM3 15h6v6H3zM15 15h6v6h-6z"/><path d="M9 3h6v6H9zM3 9h6v6H3zM15 9h6v6h-6zM9 15h6v6H9z" opacity=".25"/></svg>Oynanan<br>Tur Sayısı</div><div class="v" id="rGames">0</div></div>
+            <div class="cell"><div class="h"><svg viewBox="0 0 24 24" fill="#f5c542"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.4 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 13 5 5 0 0 1 4 8V6h3z"/></svg>Alınan<br>Puan</div><div class="v" id="rScore">0</div></div>
+            <div class="cell"><div class="h"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg>Beklenen<br>Puan</div><div class="v" id="rExp">0</div></div>
+            <div class="cell"><div class="h"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="9" r="2.4"/><circle cx="19" cy="9" r="2.4"/><path d="M6 20a6 6 0 0 1 12 0zM0 20a5 5 0 0 1 6.5-4.8A7.5 7.5 0 0 0 5 20zM24 20h-5a7.5 7.5 0 0 0-1.5-4.8A5 5 0 0 1 24 20z"/></svg>Rakip<br>Ortalaması</div><div class="v" id="rAvg">–</div></div>
+            <div class="cell"><div class="h"><svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="17" rx="1"/></svg>Performans</div><div class="v" id="rPerf">–</div></div>
+            <div class="cell"><div class="h"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M7 4v15M3 15l4 4 4-4" stroke="#ff4a4f"/><path d="M17 20V5M13 9l4-4 4 4" stroke="#34c35a"/></svg>Toplam<br>UKD Değişimi</div><div class="v" id="rDelta">0</div></div>
+            <div class="cell crown"><div class="h"><svg viewBox="0 0 24 24" fill="#f5c542"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>Yeni UKD<small>(Tahmini)</small></div><div class="v" id="rNew">–</div></div>
+          </div>
+          <div class="wdl" id="wdlBar"></div>
+          <p class="small muted" id="wdlTxt" style="margin:6px 0 0;text-align:center"></p>
+          <div class="formula" id="rFormula"></div>
+          <div class="btns" style="margin-top:14px;justify-content:center">
+            <button class="btn red" id="saveT">💾 Turnuvayı Kaydet</button>
+            <a class="btn blue" href="#detay">📊 Detaylı Sonuçlar</a>
+            <button class="btn gold" data-export="current">📤 Dışa Aktar</button>
+            <button class="btn ghost" id="newCalc">＋ Yeni Hesaplama</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SPORCU KAYDI ============ -->
+      <section class="view" id="v-sporcu">
+        <div class="panel">
+          <div class="ph"><h2>Sporcu Kaydı</h2><div class="btns"><span class="pill" id="pCount">0 sporcu</span><button class="btn gold sm" data-export="players">📤 Dışa Aktar</button></div></div>
+          <div class="form" style="max-width:560px">
+            <label for="pName">Adı Soyadı</label><input id="pName" placeholder="Örn. Ahmet Yılmaz">
+            <label for="pUkd">UKD Puanı</label><input id="pUkd" type="number" inputmode="numeric" min="0" max="3000" placeholder="Örn. 1623">
+            <label for="pBirth">Doğum Yılı</label><input id="pBirth" type="number" inputmode="numeric" min="1930" max="2030" placeholder="İsteğe bağlı">
+            <label for="pNote">Not</label><input id="pNote" placeholder="İsteğe bağlı (kategori, lisans no vb.)">
+            <span></span>
+            <div class="btns"><button class="btn green" id="pSave">＋ Sporcuyu Kaydet</button><button class="btn ghost" id="pCancel" style="display:none">Vazgeç</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="searchrow"><input id="pSearch" placeholder="Sporcu ara…"></div>
+          <div class="tw"><table>
+            <thead><tr><th>Adı Soyadı</th><th class="num">UKD</th><th class="num">Doğum</th><th class="num">Turnuva</th><th class="num">Son Değişim</th><th></th></tr></thead>
+            <tbody id="pRows"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ============ TURNUVA VE TUR YÖNETİMİ ============ -->
+      <section class="view" id="v-turnuva">
+        <div class="panel">
+          <div class="ph"><h2>Turnuva ve Tur Yönetimi</h2>
+            <div class="btns"><button class="btn gold" data-export="all">📤 Dışa Aktar</button><button class="btn green" id="tNew">＋ Yeni Turnuva</button></div></div>
+          <div class="kpis">
+            <div class="kpi"><div class="k">Kayıtlı Turnuva</div><div class="v" id="tkCount">0</div></div>
+            <div class="kpi"><div class="k">Oynanan Tur</div><div class="v" id="tkGames">0</div></div>
+            <div class="kpi"><div class="k">Toplam Değişim</div><div class="v" id="tkDelta">0</div></div>
+          </div>
+          <div class="searchrow">
+            <select id="tFilter"></select>
+            <input id="tSearch" placeholder="Turnuva adı veya yer ara…">
+          </div>
+          <div class="tw"><table>
+            <thead><tr><th>Tarih</th><th>Turnuva</th><th>Sporcu</th><th class="num">Tur</th><th class="num">Puan</th><th class="num">Değişim</th><th class="num">Yeni UKD</th><th></th></tr></thead>
+            <tbody id="tRows"></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h2>Hızlı Tur Planı</h2></div>
+          <p class="small muted" style="margin-top:-6px">Açık hesaplamadaki tur sayısını tek seferde ayarlayın (boş turlar eklenir, fazlası boşsa silinir).</p>
+          <div class="btns">
+            <input id="tRoundCount" type="number" min="1" max="30" value="7" style="width:110px">
+            <button class="btn blue" id="tSetRounds">Tur Sayısını Uygula</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DETAYLI TURNUVA SONUÇLARI ============ -->
+      <section class="view" id="v-detay">
+        <div class="panel">
+          <div class="ph"><h2>Detaylı Turnuva Sonuçları</h2>
+            <div class="btns"><button class="btn gold sm" data-export="detail">📤 Dışa Aktar</button><button class="btn ghost sm" id="dCopy">📋 Özeti Kopyala</button></div></div>
+          <div class="searchrow"><select id="dSel"></select></div>
+          <div id="dHead" class="small muted" style="margin:-4px 0 12px"></div>
+          <div class="kpis" id="dKpis"></div>
+          <div class="formula" id="dFormula" style="margin:0 0 14px"></div>
+          <div class="chart" id="dChart"></div>
+          <div class="tw" style="margin-top:14px"><table>
+            <thead><tr><th>Tur</th><th>Rakip</th><th class="num">Rakip UKD</th><th class="num">Fark</th><th class="num">Beklenen</th><th class="num">Gerçek</th><th class="num">K × (Gerçek − Beklenen)</th><th class="num">Değişim</th><th class="num">Kümülatif</th><th class="num">UKD</th></tr></thead>
+            <tbody id="dRows"></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h2>Sporcu UKD Geçmişi</h2><select id="hPlayer" style="width:auto;min-width:200px"></select></div>
+          <div class="chart" id="hChart"></div>
+          <div class="tw" style="margin-top:12px"><table>
+            <thead><tr><th>Tarih</th><th>Turnuva</th><th class="num">Başlangıç</th><th class="num">Puan</th><th class="num">Değişim</th><th class="num">Bitiş</th></tr></thead>
+            <tbody id="hRows"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ============ UKD HAKKINDA ============ -->
+      <section class="view" id="v-bilgi">
+        <div class="panel info">
+          <div class="ph"><h2>UKD Hesaplama Sistemi Hakkında</h2><a class="btn red sm" href="#sonuc">▶ Hemen Hesapla</a></div>
+          <h3>UKD nedir?</h3>
+          <p>UKD, <b>Ulusal Kuvvet Derecesi</b>'nin kısaltmasıdır. Türkiye Satranç Federasyonu (TSF), lisanslı sporcuların ulusal turnuvalardaki sonuçlarına göre bu puanı belirler. Puan, oyuncunun satranç gücünü sayıyla gösterir; puan yükseldikçe oyuncunun seviyesi de yüksek kabul edilir. Sistem, ELO'nun Türkiye'deki ulusal karşılığıdır ve henüz FIDE ELO'su olmayan sporcular da kendilerini ölçebilir.</p>
+
+          <h3>UKD hesaplaması nasıl yapılır?</h3>
+          <p>Turnuva bittiğinde her tur ayrı ayrı hesaplanır, sonra tur değişimleri toplanır. Hesapta üç değer kullanılır:</p>
+          <ul>
+            <li><b>Sporcunun mevcut UKD puanı</b></li>
+            <li><b>Rakibin UKD puanı</b></li>
+            <li><b>Maçın sonucu</b>: galibiyet 1, beraberlik 0,5, mağlubiyet 0</li>
+          </ul>
+          <p>İki oyuncu arasındaki puan farkından <b>beklenen skor</b> bulunur: We = 1 / (1 + 10<sup>−fark/400</sup>). Fark, ayarlardaki sınırı (varsayılan 350) aşarsa sınır değeri alınır. Gerçek skordan beklenen skor çıkarılır ve sonuç <b>K katsayısı</b> (gelişim katsayısı) ile çarpılır; bu, o turda kazanılan ya da kaybedilen UKD'dir. Bütün turların toplamı turnuvadaki UKD değişimidir.</p>
+          <span class="ukdf">Yeni UKD = Mevcut UKD + K × (Gerçek Skor − Beklenen Skor)</span>
+          <p class="small">Örnek: UKD 1623, K=20. 1580'e galibiyet: 20 × (1 − 0,56) = +8,8 · 1650 ile beraberlik: 20 × (0,5 − 0,46) = +0,8 · 1702'ye mağlubiyet: 20 × (0 − 0,39) = −7,8. Toplam +1,8, yeni UKD ≈ 1625.</p>
+
+          <h3>Program nasıl kullanılır?</h3>
+          <ol>
+            <li>Sporcunun mevcut UKD puanını girin (ya da Sporcu Kaydı'ndan seçin).</li>
+            <li>Turnuvanın tur sayısı kadar <b>Tur Ekle</b>'ye basın.</li>
+            <li>Her tur için rakibin UKD puanını ve sonucu (1 / ½ / 0) girin.</li>
+            <li><b>Toplam Hesapla</b>'ya basarak toplam UKD değişimini ve yeni UKD'yi görün.</li>
+            <li>Turnuva chess-results.com'da yayımlandıysa <b>Sonuçları Chess-Results.com'dan Getir</b> ile turları otomatik doldurun.</li>
+          </ol>
+
+          <h3>UKD ile ELO arasındaki fark</h3>
+          <ul>
+            <li><b>UKD</b>'yi TSF verir ve yalnızca ulusal turnuvaların sonuçlarına göre hesaplanır.</li>
+            <li><b>ELO</b>'yu FIDE verir; uluslararası geçerliliği olan turnuvalarda hesaplanır.</li>
+            <li>Bir sporcunun hem UKD'si hem ELO'su olabilir; ikisi birbirinden bağımsız hesaplanır.</li>
+            <li>Ulusal turnuvalardaki puan ortalaması farklı olduğundan UKD genellikle ELO'dan biraz yüksek seyreder.</li>
+          </ul>
+
+          <h3>UKD ne zaman güncellenir?</h3>
+          <p>Turnuva sonuçları TSF'ye bildirilip onaylandıktan sonra, TSF'nin dönemsel (genellikle aylık) toplu işlemiyle güncellenir. Bu yüzden resmi puan turnuvadan hemen sonra değişmeyebilir; bu program değişimi önceden görmenizi sağlar.</p>
+        </div>
+
+        <div class="panel info faq">
+          <div class="ph"><h2>Sıkça Sorulan Sorular</h2></div>
+          <details open><summary>UKD puanı en az kaç olur?</summary><p>Başlangıç UKD'si genellikle 1000'dir ve puan turnuva performansına göre artar ya da azalır. 1000'in altına düşen sporcu UKD listesinde görünmez ve UKD'siz sayılır; program bu durumda uyarı verir.</p></details>
+          <details><summary>UKD puanı düşer mi?</summary><p>Evet. Beklenenden düşük skor yapılan her turda değişim eksi olur. Özellikle kendinden düşük puanlı rakibe kaybetmek daha çok puan götürür.</p></details>
+          <details><summary>Bu program resmi sonuç mu verir?</summary><p>Hayır. Hesaplar bilgilendirme amaçlıdır ve resmi sonuca çok yakın değer verir. Resmi UKD için TSF kayıtlarını esas alın.</p></details>
+          <details><summary>UKD puanı olmayan rakiple oynarsam ne olur?</summary><p>UKD'siz rakiple oynanan tur hesaba katılmaz; tabloda "UKD'siz" olarak gösterilir ve toplam değişimi etkilemez.</p></details>
+          <details><summary>Yeni başlayan biri olarak UKD'mi nasıl hızlı yükseltirim?</summary><p>Düzenli olarak UKD'li turnuvalara katılmak, kendinden güçlü rakiplerle oynamak ve oyunlarınızı sonradan analiz etmek en etkili yollardır. Güçlü rakibe karşı alınan beraberlik bile puan kazandırır.</p></details>
+          <p class="small muted" style="font-style:italic;margin-top:12px">Not: Hesaplamalar bilgilendirme amaçlıdır. Resmi UKD puanınız için Türkiye Satranç Federasyonu kayıtlarını esas alınız.</p>
+        </div>
+      </section>
+
+      <!-- ============ HIZLI, KOLAY VE GÜVENİLİR ============ -->
+      <section class="view" id="v-ayarlar">
+        <div class="panel">
+          <div class="ph"><h2>Hesaplama Ayarları</h2></div>
+          <div class="form" style="max-width:560px">
+            <label for="sK">K Katsayısı</label>
+            <select id="sK"><option>40</option><option>30</option><option selected>20</option><option>15</option><option>10</option></select>
+            <label for="sCap">Azami UKD Farkı</label>
+            <select id="sCap"><option value="350" selected>350 (TSF prosedürü)</option><option value="400">400 (FIDE)</option></select>
+            <label for="sAsk">Kaydedince</label>
+            <select id="sAsk"><option value="ask" selected>Sporcunun UKD'sini güncellemeyi sor</option><option value="auto">UKD'yi otomatik güncelle</option><option value="never">UKD'yi güncelleme</option></select>
+          </div>
+          <p class="small muted" style="margin-bottom:0">Ayarlar açık hesaplamaya ve yeni turnuvalara uygulanır. K katsayısı sporcunun yaşı, puanı ve oyun sayısına göre değişebilir; güncel TSF UKD yönetmeliğine göre seçin.</p>
+        </div>
+        <div class="feat">
+          <div class="kpi"><h3>⚡ Hızlı</h3><p>Her sonuç seçildiği anda tur değişimi, toplam değişim, performans ve yeni UKD yeniden hesaplanır.</p></div>
+          <div class="kpi"><h3>👌 Kolay</h3><p>Kayıtlı sporcuyu seçin, rakipleri yazın ya da Chess-Results oyuncu kartını yapıştırın; turnuvayı tek tuşla arşive kaydedin.</p></div>
+          <div class="kpi"><h3>🛡️ Güvenilir</h3><p>Hesap Yeni UKD = Mevcut UKD + K × (Gerçek Skor − Beklenen Skor) formülüyle, We = 1 / (1 + 10<sup>−D/400</sup>) ve fark sınırıyla yapılır. UKD'siz rakipler hesaba katılmaz. Sonuçlar tahminidir; resmi değer TSF listesindedir.</p></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="ph"><h2>Yedekleme</h2></div>
+          <p class="small muted" style="margin-top:-6px">Veriler bu tarayıcıda saklanır. Başka cihaza taşımak için yedeği kopyalayıp diğer cihazda içe aktarın.</p>
+          <div class="btns" style="margin-bottom:10px">
+            <button class="btn gold sm" data-export="backup">📤 Dışa Aktar (E-posta, Excel, Drive, Telefon)</button>
+            <button class="btn blue sm" id="bExport">Yedeği Göster ve Kopyala</button>
+            <button class="btn ghost sm" id="bJson">Yedeği Dosya Olarak Kaydet (.json)</button>
+            <label class="btn ghost sm" style="margin:0">Dosyadan Yükle<input type="file" id="bFile" accept=".json,.txt" style="display:none"></label>
+            <button class="btn ghost sm" id="bImport">Yapıştırılanı İçe Aktar</button>
+            <button class="btn red sm" id="bReset">Tüm Verileri Sil</button>
+          </div>
+          <textarea id="bText" placeholder="Yedek verisi burada görünür / içe aktarmak için buraya yapıştırın"></textarea>
+        </div>
+
+        <div class="panel" id="ghPanel">
+          <div class="ph"><h2>☁️ GitHub'a Otomatik Kayıt</h2><span class="pill" id="ghState">Kapalı</span></div>
+          <p class="small muted" style="margin-top:-6px">Açıkken her değişiklik birkaç saniye içinde GitHub'daki veri dosyanıza kendiliğinden yazılır. Başka bir cihazda aynı bilgilerle <b>GitHub'dan Yükle</b> derseniz tüm kayıtlar gelir. Anahtar yalnızca bu cihazda saklanır.</p>
+          <div class="form" style="max-width:620px">
+            <label for="ghRepo">Depo</label><input id="ghRepo" placeholder="kullanici/depo-adi" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <label for="ghPath">Dosya</label><input id="ghPath" placeholder="ukd-kayitlar.json" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <label for="ghBranch">Dal</label><input id="ghBranch" placeholder="main" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <label for="ghToken">Erişim anahtarı</label><input id="ghToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <label for="ghAuto">Otomatik kayıt</label><select id="ghAuto"><option value="on">Açık – her değişiklikte kaydet</option><option value="off">Kapalı</option></select>
+          </div>
+          <div class="btns" style="margin-top:12px">
+            <button class="btn green sm" id="ghSave">Ayarları Kaydet ve Bağlantıyı Dene</button>
+            <button class="btn blue sm" id="ghPushNow">Şimdi GitHub'a Kaydet</button>
+            <button class="btn ghost sm" id="ghPull">GitHub'dan Yükle</button>
+          </div>
+          <p class="small" id="ghMsg" style="margin:10px 0 0"></p>
+          <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">Erişim anahtarı nasıl alınır?</summary>
+            <ol class="small muted" style="margin:8px 0 0 18px;padding:0">
+              <li>Verileriniz için GitHub'da <b>özel (Private)</b> bir depo açın, örn. <i>ukd-kayitlar</i> (sporcu bilgileri herkese görünmesin).</li>
+              <li>github.com → Settings → Developer settings → <b>Fine-grained tokens</b> → Generate new token.</li>
+              <li>Repository access: yalnızca bu depo. Permissions → <b>Contents: Read and write</b>.</li>
+              <li>Oluşan anahtarı buraya yapıştırıp <b>Ayarları Kaydet</b>'e basın. Anahtarı kimseyle paylaşmayın.</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="panel">
+          <div class="ph"><h2>🗂️ Otomatik Yedekler</h2><span class="pill" id="snapCount">0</span></div>
+          <p class="small muted" style="margin-top:-6px">Program verilerin bir kopyasını her gün ve her büyük değişiklikte bu cihaza kendiliğinden kaydeder (son 15 kopya). Yanlışlıkla silinen bilgileri buradan geri getirebilirsiniz.</p>
+          <div class="tw"><table><thead><tr><th>Tarih</th><th class="num">Sporcu</th><th class="num">Turnuva</th><th></th></tr></thead><tbody id="snapRows"></tbody></table></div>
+        </div>
+
+        <div class="panel">
+          <div class="ph"><h2>📜 İşlem Kaydı</h2>
+            <div class="btns"><button class="btn ghost sm" id="logCopy">Kopyala</button></div></div>
+          <p class="small muted" style="margin-top:-6px">Yapılan her işlem tarih ve saatiyle kendiliğinden kaydedilir (son 500 işlem).</p>
+          <div class="tw" style="max-height:360px;overflow:auto"><table><thead><tr><th>Tarih / Saat</th><th>İşlem</th></tr></thead><tbody id="logRows"></tbody></table></div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="yetkili">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg>
+          <span>Yetkili :</span><b>Levent Şanlı</b>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="panel">
+  <h3 id="mTitle"></h3><p id="mText"></p>
+  <div class="btns" id="mBtns"></div>
+</div></div>
+<div class="modal" id="xModal"><div class="panel xpanel">
+  <div class="ph"><h2>📤 Verileri Dışa Aktar</h2><button class="btn ghost sm" id="xClose">✕</button></div>
+  <label class="small muted" for="xScope" style="font-weight:700">Ne aktarılsın?</label>
+  <select id="xScope" style="margin:6px 0 14px"></select>
+  <div class="xgrid">
+    <button class="xt" data-x="mail"><span>📧</span><b>E-posta</b><small>Özet metniyle e-posta</small></button>
+    <button class="xt" data-x="excel"><span>📊</span><b>Excel</b><small>.xlsx dosyası indir</small></button>
+    <button class="xt" data-x="drive"><span>☁️</span><b>Google Drive</b><small>Drive'a tablo olarak kaydet</small></button>
+    <button class="xt" data-x="phone"><span>📱</span><b>Telefona Aktar</b><small>Dosyalar / paylaş menüsü</small></button>
+    <button class="xt" data-x="whatsapp"><span>💬</span><b>WhatsApp</b><small>Özeti mesajla gönder</small></button>
+    <button class="xt" data-x="copy"><span>📋</span><b>Kopyala</b><small>Özeti panoya kopyala</small></button>
+  </div>
+  <div id="xMail" class="xsub" style="display:none">
+    <label class="small muted" for="xTo" style="font-weight:700">Alıcı e-posta (isteğe bağlı)</label>
+    <input id="xTo" type="email" inputmode="email" placeholder="ornek@eposta.com" style="margin:6px 0 10px">
+    <div class="btns"><a class="btn red" id="xMailLink" href="#">📧 E-posta Uygulamasında Aç</a><button class="btn ghost" id="xMailCopy">Metni Kopyala</button></div>
+    <p class="small muted" style="margin:8px 0 0">E-posta uygulaması açılmazsa metni kopyalayıp e-postanıza yapıştırın. Excel dosyasını eklemek için önce <b>Telefona Aktar</b> ile kaydedip e-postaya ekleyin.</p>
+  </div>
+  <div id="xMsg" class="xsub small" style="display:none"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="cloud busy" id="cloud" role="status" aria-live="polite"><i></i><span id="cloudTxt">Buluta bağlanıyor…</span></div>
+
+<script>
+window.onerror=function(m,src,l){ try{ var w=document.getElementById('bootWarn'); if(w && w.style.display!=='none'){ document.getElementById('bootErr').textContent='Teknik ayrıntı: '+m+(l?' (satır '+l+')':''); } }catch(e){} };
+</script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY = 'orhaniyespor-ukd-app-v2';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n,d=1) => (Math.round(n*10**d)/10**d).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn = n => (n>0.00001?'+':'') + fmt(n);
+const cls = n => n>0.00001?'pos':n<-0.00001?'neg':'zero';
+const resTxt = v => v===1?'1':v===0.5?'½':v===0?'0':'–';
+const scoreTxt = n => fmt(n,1).replace(',0','');
+const dateTxt = d => d ? new Date(d+'T00:00:00').toLocaleDateString('tr-TR') : '–';
+
+/* ---------------- State ---------------- */
+const nz=(a,b)=>(a===null||a===undefined)?b:a;
+const blankCurrent = () => ({editingId:null, playerId:'', name:'', ukd:'', tName:'', tDate:'', tPlace:'',
+  rounds:[0,1,2].map(()=>({name:'',ukd:'',res:null}))});
+let S = {settings:{k:20,cap:350,ask:'ask'}, players:[], tournaments:[], current:blankCurrent(), log:[]};
+try{
+  const raw = localStorage.getItem(KEY) || localStorage.getItem('orhaniyespor-ukd-v1');
+  if(raw){
+    const d = JSON.parse(raw);
+    if(d.settings) S = Object.assign(S, d);
+    else if(d.p){ // eski sürümden taşıma
+      S.current = Object.assign(blankCurrent(), {name:d.p.name||'', ukd:d.p.ukd||'', tName:d.p.tn||'', tDate:d.p.td||'', tPlace:d.p.tp||'', rounds:d.rounds||[]});
+      S.settings.k = +d.p.k||20; S.settings.cap = +d.p.cap||350;
+    }
+  }
+}catch(e){}
+if(!Array.isArray(S.log)) S.log=[];
+function logEvent(text){ S.log.unshift({t:Date.now(), x:String(text).slice(0,200)}); if(S.log.length>500) S.log.length=500; autoSnapshot(true); }
+const SNAPKEY = KEY+'-snapshots';
+function readSnaps(){ try{ const a=JSON.parse(localStorage.getItem(SNAPKEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+let lastSnapAt = (readSnaps()[0]||{}).t||0;
+function autoSnapshot(important){
+  const now=Date.now(); const dayChanged = new Date(now).toDateString()!==new Date(lastSnapAt||0).toDateString();
+  if(!(dayChanged || (important && now-lastSnapAt>10*60*1000))) return;
+  if(!S.players.length && !S.tournaments.length) return;
+  try{ const a=readSnaps(); a.unshift({t:now, p:S.players.length, n:S.tournaments.length, d:{settings:S.settings,players:S.players,tournaments:S.tournaments}});
+    while(a.length>15) a.pop();
+    let txt=JSON.stringify(a); while(txt.length>3500000 && a.length>1){ a.pop(); txt=JSON.stringify(a); }
+    localStorage.setItem(SNAPKEY, txt); lastSnapAt=now; }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} autoSnapshot(false); if(window.__cloudSync) window.__cloudSync(); if(window.__ghSync) window.__ghSync(); }
+
+/* ---------------- Calculation ---------------- */
+function compute(t, k, cap){
+  k = +k || +S.settings.k; cap = +cap || +S.settings.cap;
+  const my = parseFloat(t.ukd);
+  let games=0, score=0, exp=0, total=0, oppSum=0, w=0, d=0, l=0, cum=0;
+  const rows = t.rounds.map(r=>{
+    const opp = parseFloat(r.ukd), has = r.res===1||r.res===0.5||r.res===0;
+    if(has){ if(r.res===1)w++; else if(r.res===0.5)d++; else l++; }
+    const o = {has, rated:false, diff:null, exp:null, delta:null, cum:null, after:null};
+    if(my>0 && opp>0){
+      const diff = Math.max(-cap, Math.min(cap, my-opp));
+      o.diff = my-opp; o.exp = 1/(1+Math.pow(10,-diff/400)); o.rated = true;
+      if(has){ o.delta = k*(r.res-o.exp); cum += o.delta; games++; score+=r.res; exp+=o.exp; total+=o.delta; oppSum+=opp; }
+    }
+    if(has && o.rated){ o.cum = cum; o.after = my + cum; }
+    return o;
+  });
+  const avg = games ? oppSum/games : null;
+  let perf = null;
+  if(games){ const p=Math.min(.99,Math.max(.01,score/games)); perf = Math.round(avg + Math.max(-800,Math.min(800,-400*Math.log10(1/p-1)))); }
+  return {rows, games, score, exp, total, avg, perf, newUkd: my>0 ? Math.round(my+total) : null, w, d, l, k, cap, my};
+}
+
+/* ---------------- UI helpers ---------------- */
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
+function dialog(title, text, buttons){
+  $('mTitle').textContent=title; $('mText').textContent=text; const b=$('mBtns'); b.innerHTML='';
+  buttons.forEach(([label,cl,fn])=>{ const e=document.createElement('button'); e.className='btn '+cl; e.textContent=label;
+    e.onclick=()=>{ $('modal').classList.remove('open'); fn&&fn(); }; b.appendChild(e); });
+  $('modal').classList.add('open');
+}
+const confirmDo = (title,text,okLabel,fn) => dialog(title,text,[[okLabel,'red',fn],['Vazgeç','ghost',null]]);
+const playerById = id => S.players.find(p=>p.id===id);
+const tourByPlayer = id => S.tournaments.filter(t=>t.playerId===id).sort((a,b)=>(a.tDate||'').localeCompare(b.tDate||'')||a.savedAt-b.savedAt);
+
+/* ---------------- Routing ---------------- */
+const ROUTES = {anasayfa:'anasayfa', sporcu:'sporcu', turnuva:'turnuva', sonuc:'hesap', ukd:'hesap', detay:'detay', ayarlar:'ayarlar', bilgi:'bilgi'};
+let currentRoute = (function(){ try{ const h=(location.hash||'').slice(1); return ROUTES[h]?h:'anasayfa'; }catch(e){ return 'anasayfa'; } })();
+function navigate(r){
+  if(!ROUTES[r]) r='anasayfa'; currentRoute=r;
+  try{ if(location.hash!=='#'+r) history.replaceState(null,'','#'+r); }catch(e){}
+  route();
+}
+// Önizleme ekranları (WhatsApp, Dosyalar, e-posta) bağlantı dokunuşlarını yakalayabildiği için
+// sayfa içi bağlantıları kendimiz yönetiyoruz: adres çubuğuna ihtiyaç duymadan çalışır.
+document.addEventListener('click', function(e){
+  const a = e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+  const h = a.getAttribute('href').slice(1);
+  if(!h){ e.preventDefault(); return; }
+  if(ROUTES[h]){ e.preventDefault(); navigate(h); }
+}, true);
+function route(){
+  let r = currentRoute;
+  document.body.classList.toggle('on-home', r==='anasayfa');
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+ROUTES[r]));
+  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on', a.dataset.r===r); if(a.dataset.r===r && window.innerWidth<980){ const n=$('nav'); n.scrollLeft = a.offsetLeft - (n.clientWidth-a.offsetWidth)/2; }});
+  renderView(r);
+  if(r==='ukd') $('resultsPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  else if(r==='sonuc' && window.innerWidth<980) $('roundsPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  else window.scrollTo({top:0,behavior:'smooth'});
+}
+function curRoute(){ return currentRoute; }
+function renderView(r){ ({anasayfa:()=>{}, hesap:renderCalc, sporcu:renderPlayers, turnuva:renderTournaments, detay:renderDetail, ayarlar:renderSettings, bilgi:()=>{}})[ROUTES[r||curRoute()]](); }
+window.addEventListener('hashchange', function(){ try{ const h=(location.hash||'').slice(1); if(ROUTES[h] && h!==currentRoute){ currentRoute=h; route(); } }catch(e){} });
+const go = r => navigate(r);
+
+/* =========== HESAPLAMA =========== */
+function playerOptions(sel, withBlank, blankLabel){
+  const list = S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  return (withBlank?`<option value="">${blankLabel}</option>`:'') +
+    list.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)} (${p.ukd||'UKD\'siz'})</option>`).join('');
+}
+function renderCalc(){
+  const c = S.current;
+  $('cPlayerSel').innerHTML = playerOptions(c.playerId, true, S.players.length?'— Kayıtlı sporcu seçin —':'— Henüz kayıtlı sporcu yok —');
+  $('cName').value=c.name; $('cUkd').value=c.ukd; $('cTName').value=c.tName; $('cTDate').value=c.tDate; $('cTPlace').value=c.tPlace;
+  $('editBadge').style.display = c.editingId ? '' : 'none';
+  $('saveT').textContent = c.editingId ? '💾 Değişiklikleri Kaydet' : '💾 Turnuvayı Kaydet';
+  renderRounds();
+}
+function renderRounds(){
+  const tb = $('roundRows'); const c = S.current;
+  if(!c.rounds.length){ tb.innerHTML = `<tr><td colspan="6" class="empty">Henüz tur yok. <b>＋ Tur Ekle</b> ile başlayın.</td></tr>`; updateCalc(); return; }
+  tb.innerHTML = c.rounds.map((r,i)=>`
+    <tr data-i="${i}">
+      <td class="n">${i+1}.</td>
+      <td><input data-f="name" value="${esc(r.name)}" placeholder="Rakip adı soyadı"></td>
+      <td style="width:100px"><input data-f="ukd" type="number" inputmode="numeric" min="0" max="3000" value="${esc(r.ukd)}" placeholder="UKD"></td>
+      <td style="width:80px"><select class="res" data-f="res">
+        <option value="" ${r.res==null?'selected':''}>–</option>
+        <option value="1" ${r.res===1?'selected':''}>1</option>
+        <option value="0.5" ${r.res===0.5?'selected':''}>½</option>
+        <option value="0" ${r.res===0?'selected':''}>0</option></select></td>
+      <td class="num dl" style="font-weight:800"></td>
+      <td style="width:38px"><button class="trash" title="Turu sil" data-del="${i}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></td>
+    </tr>`).join('');
+  updateCalc();
+}
+function updateCalc(){
+  const c = S.current, R = compute(c);
+  const trs = $('roundRows').querySelectorAll('tr[data-i]');
+  R.rows.forEach((o,i)=>{
+    const tr = trs[i]; if(!tr) return;
+    const sel = tr.querySelector('select.res'); const r=c.rounds[i];
+    sel.className = 'res ' + (r.res===1?'r1':r.res===0.5?'r05':r.res===0?'r0':'');
+    const dl = tr.querySelector('.dl');
+    if(o.delta!=null){ dl.innerHTML = sgn(o.delta)+`<span class="calc-line">${R.k}×(${resTxt(r.res)}−${fmt(o.exp,2)})</span>`; dl.className='num dl '+cls(o.delta);
+      dl.title=`${R.k} × (${resTxt(r.res)} − ${fmt(o.exp,2)}) = ${sgn(o.delta)}`; }
+    else { dl.textContent = (o.has && !(parseFloat(r.ukd)>0)) ? "UKD'siz" : '–'; dl.className='num dl zero'; }
+    dl.style.fontWeight='800';
+  });
+  $('rGames').textContent = R.games;
+  $('rScore').textContent = scoreTxt(R.score);
+  $('rExp').textContent = fmt(R.exp,2);
+  $('rAvg').textContent = R.avg!=null ? Math.round(R.avg) : '–';
+  $('rPerf').textContent = R.perf!=null ? R.perf : '–';
+  const rd=$('rDelta'); rd.textContent = sgn(R.total); rd.className='v '+cls(R.total);
+  $('rNew').textContent = R.newUkd!=null ? R.newUkd : '–';
+  const n=R.w+R.d+R.l;
+  $('wdlBar').innerHTML = n ? `<span style="width:${R.w/n*100}%;background:var(--green)"></span><span style="width:${R.d/n*100}%;background:var(--amber)"></span><span style="width:${R.l/n*100}%;background:var(--red)"></span>` : '';
+  $('wdlTxt').textContent = n ? `${R.w} galibiyet · ${R.d} beraberlik · ${R.l} yenilgi` : 'Sonuç girildikçe hesaplama burada görünür.';
+  $('rFormula').innerHTML = formulaHTML(R, c);
+}
+function formulaHTML(R, t){
+  let h = `<div class="f1">Yeni UKD = Mevcut UKD + K × (Gerçek Skor − Beklenen Skor)</div>`;
+  if(R.my>0 && R.games){
+    h += `<div class="f2">${Math.round(R.my)} + ${R.k} × (${scoreTxt(R.score)} − ${fmt(R.exp,2)}) = ${Math.round(R.my)} ${R.total<0?'−':'+'} ${fmt(Math.abs(R.total))} = <span style="color:var(--gold)">${R.newUkd}</span></div>`;
+    const unr = t.rounds.filter(r=>(r.res===1||r.res===0.5||r.res===0) && !(parseFloat(r.ukd)>0)).length;
+    h += `<div class="f3">K = ${R.k} · UKD farkı en fazla ${R.cap} alınır · ${R.games} tur hesaplandı${unr?` · ${unr} tur UKD'siz rakip olduğu için hesaba katılmadı`:''}</div>`;
+    if(R.newUkd<1000) h += `<div class="warn">⚠ Yeni UKD 1000'in altında: sporcu UKD listesinde görünmez, UKD'siz sayılır.</div>`;
+  } else h += `<div class="f3">Sporcunun UKD'sini, rakip UKD'lerini ve sonuçları girip <b>Toplam Hesapla</b>'ya basın.</div>`;
+  return h;
+}
+$('roundRows').addEventListener('input', e=>{
+  const tr = e.target.closest('tr[data-i]'); if(!tr) return; const r = S.current.rounds[+tr.dataset.i]; const f=e.target.dataset.f;
+  if(f==='res') r.res = e.target.value==='' ? null : +e.target.value; else if(f) r[f]=e.target.value;
+  updateCalc(); save();
+});
+$('roundRows').addEventListener('change', e=>{ if(e.target.matches('select.res')){ updateCalc(); save(); } });
+$('roundRows').addEventListener('click', e=>{
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  S.current.rounds.splice(+b.dataset.del,1); renderRounds(); save();
+});
+$('addRound').onclick = ()=>{ S.current.rounds.push({name:'',ukd:'',res:null}); renderRounds(); save();
+  const ins = $('roundRows').querySelectorAll('tr:last-child input'); ins[0] && ins[0].focus(); };
+$('clearRounds').onclick = ()=> confirmDo('Turlar temizlensin mi?','Tüm tur bilgileri silinecek; sporcu ve turnuva bilgileri kalır.','Temizle',()=>{
+  S.current.rounds=[0,1,2].map(()=>({name:'',ukd:'',res:null})); renderRounds(); save(); toast('Turlar temizlendi'); });
+
+$('cPlayerSel').onchange = e=>{
+  const p = playerById(e.target.value); const c=S.current;
+  c.playerId = p ? p.id : '';
+  if(p){ c.name=p.name; c.ukd=p.ukd; }
+  renderCalc(); save();
+};
+[['cName','name'],['cUkd','ukd'],['cTName','tName'],['cTDate','tDate'],['cTPlace','tPlace']].forEach(([id,f])=>{
+  $(id).addEventListener('input', e=>{
+    S.current[f]=e.target.value;
+    if(f==='name'){ // ad, kayıtlı bir sporcuyla eşleşirse bağla
+      const m = S.players.find(p=>p.name.toLocaleLowerCase('tr')===e.target.value.trim().toLocaleLowerCase('tr'));
+      S.current.playerId = m ? m.id : (playerById(S.current.playerId)&&playerById(S.current.playerId).name===e.target.value ? S.current.playerId : '');
+      if(m && !S.current.ukd){ S.current.ukd=m.ukd; $('cUkd').value=m.ukd; }
+      $('cPlayerSel').value = S.current.playerId;
+    }
+    if(f==='ukd'||f==='name') updateCalc();
+    save();
+  });
+});
+
+function startNew(){ S.current = blankCurrent(); save(); }
+$('newCalc').onclick = ()=> confirmDo('Yeni hesaplama başlatılsın mı?','Kaydedilmemiş bilgiler silinir. Kayıtlı turnuvalar ve sporcular etkilenmez.','Yeni Başlat',()=>{ startNew(); renderCalc(); toast('Yeni hesaplama açıldı'); });
+
+$('saveT').onclick = ()=>{
+  const c = S.current;
+  if(!c.name.trim()){ toast('Önce sporcunun adını girin'); $('cName').focus(); return; }
+  if(!(parseFloat(c.ukd)>0)){ toast('Sporcunun UKD puanını girin'); $('cUkd').focus(); return; }
+  if(!c.tName.trim()){ toast('Turnuva adını girin'); $('cTName').focus(); return; }
+  // sporcu kaydı yoksa oluştur
+  let p = playerById(c.playerId) || S.players.find(x=>x.name.toLocaleLowerCase('tr')===c.name.trim().toLocaleLowerCase('tr'));
+  if(!p){ p = {id:uid(), name:c.name.trim(), ukd:c.ukd, birth:'', note:''}; S.players.push(p); }
+  c.playerId = p.id;
+  const R = compute(c);
+  const rec = {id:c.editingId||uid(), playerId:p.id, playerName:c.name.trim(), ukd:c.ukd, tName:c.tName.trim(), tDate:c.tDate, tPlace:c.tPlace,
+    k:S.settings.k, cap:S.settings.cap, rounds:JSON.parse(JSON.stringify(c.rounds)), total:R.total, newUkd:R.newUkd, score:R.score, games:R.games, savedAt:Date.now()};
+  const idx = S.tournaments.findIndex(t=>t.id===rec.id);
+  if(idx>=0){ rec.k=S.tournaments[idx].k; rec.cap=S.tournaments[idx].cap; S.tournaments[idx]=rec; } else S.tournaments.push(rec);
+  logEvent(`${idx>=0?'Turnuva güncellendi':'Turnuva kaydedildi'}: ${rec.tName} – ${rec.playerName} (${R.games} tur, ${sgn(R.total)})`);
+  c.editingId = rec.id; save(); renderCalc();
+  const upd = ()=>{ logEvent(`${p.name}: kayıtlı UKD ${p.ukd} → ${R.newUkd} güncellendi`); p.ukd = String(R.newUkd); save(); toast(`${p.name}: UKD ${R.newUkd} olarak güncellendi`); };
+  if(R.newUkd!=null && String(R.newUkd)!==String(p.ukd) && R.games){
+    if(S.settings.ask==='auto') upd();
+    else if(S.settings.ask==='ask') dialog('Turnuva kaydedildi', `${p.name} adlı sporcunun kayıtlı UKD'si ${p.ukd} → ${R.newUkd} olarak güncellensin mi?`,
+      [['Evet, güncelle','green',upd],['Hayır','ghost',()=>toast('Turnuva kaydedildi')]]);
+    else toast('Turnuva kaydedildi');
+  } else toast('Turnuva kaydedildi');
+};
+
+/* Chess-Results */
+function parseResult(cell){
+  const c = cell.replace(/\s+/g,' ').trim();
+  if(/(^|\s)(½|0[,.]5|1\/2|=)$/.test(c)) return 0.5;
+  if(/(^|\s)(1|\+)$/.test(c)) return 1;
+  if(/(^|\s)(0|-|–)$/.test(c)) return 0;
+  return null;
+}
+function parseCR(text){
+  const out = {player:{}, rounds:[]}, seen = new Set();
+  text.split(/\r?\n/).forEach(line=>{
+    const raw=line.trim(); if(!raw) return; let m;
+    if((m=raw.match(/^(Name|İsim|Isim|Adı Soyadı|Ad Soyad)\s*[\t:]\s*(.+)$/i)) && !out.player.name) out.player.name=m[2].trim();
+    if((m=raw.match(/(national|ulusal|UKD)[^\t\d]*[\t:]\s*(\d{3,4})\b/i)) && !out.player.ukd) out.player.ukd=m[2];
+    const cells = raw.split('\t').map(s=>s.trim()); if(cells.length<4) return;
+    const rd=parseInt(cells[0],10); if(isNaN(rd)||rd<1||rd>30||String(rd)!==cells[0]||seen.has(rd)) return;
+    let ni=-1;
+    for(let i=1;i<cells.length;i++){ const c=cells[i];
+      if(c.length>3 && /[A-Za-zÇĞİÖŞÜçğıöşü]{2,}/.test(c) && !/^[A-Z]{3}$/.test(c) && !/^(w|s|b)\s/.test(c)){ ni=i; break; } }
+    if(ni<0) return;
+    let ukd='';
+    for(let i=ni+1;i<cells.length;i++){ if(/^\d{1,4}$/.test(cells[i])){ const v=+cells[i]; if(v===0||(v>=800&&v<=3000)){ ukd=v?String(v):''; break; } } }
+    let res=null; for(let i=cells.length-1;i>ni;i--){ if(cells[i]){ res=parseResult(cells[i]); break; } }
+    seen.add(rd); out.rounds.push({rd, name:cells[ni], ukd, res});
+  });
+  out.rounds.sort((a,b)=>a.rd-b.rd); return out;
+}
+$('calcTotal').onclick = ()=>{
+  const c=S.current;
+  if(!(parseFloat(c.ukd)>0)){ toast('Önce sporcunun mevcut UKD puanını girin'); $('cUkd').focus(); return; }
+  const R=compute(c);
+  if(!R.games){ toast('En az bir turda rakip UKD ve sonuç girin'); return; }
+  const miss = c.rounds.map((r,i)=>(r.res==null && (r.name||r.ukd))?i+1:0).filter(Boolean);
+  updateCalc();
+  const p=$('resultsPanel'); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
+  p.scrollIntoView({behavior:'smooth',block:'start'});
+  toast(miss.length ? `Hesaplandı. Sonucu girilmemiş tur: ${miss.join(', ')}` : `Toplam değişim ${sgn(R.total)} · Yeni UKD ${R.newUkd}`);
+};
+$('crToggle').onclick = ()=>{ const b=$('crBox'); b.style.display = b.style.display==='none'?'block':'none'; if(b.style.display==='block') $('crText').focus(); };
+$('crCancel').onclick = ()=>{ $('crBox').style.display='none'; };
+$('crImport').onclick = ()=>{
+  const r = parseCR($('crText').value);
+  if(!r.rounds.length){ toast('Tur tablosu bulunamadı. Oyuncu kartı sayfasını kopyaladığınızdan emin olun.'); return; }
+  const c=S.current;
+  if(r.player.name && !c.name){ c.name=r.player.name; const m=S.players.find(p=>p.name.toLocaleLowerCase('tr')===c.name.toLocaleLowerCase('tr')); if(m) c.playerId=m.id; }
+  if(r.player.ukd && !c.ukd) c.ukd=r.player.ukd;
+  c.rounds = r.rounds.map(x=>({name:x.name, ukd:x.ukd, res:x.res}));
+  $('crBox').style.display='none'; $('crText').value=''; renderCalc(); save();
+  toast(r.rounds.length+' tur aktarıldı. Lütfen kontrol edin.');
+};
+
+/* =========== SPORCU KAYDI =========== */
+let editingPlayer = null;
+function renderPlayers(){
+  $('pCount').textContent = S.players.length + ' sporcu';
+  const q = $('pSearch').value.trim().toLocaleLowerCase('tr');
+  const list = S.players.filter(p=>!q||p.name.toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  $('pRows').innerHTML = list.length ? list.map(p=>{
+    const ts = tourByPlayer(p.id); const last = ts[ts.length-1];
+    return `<tr>
+      <td><b>${esc(p.name)}</b>${p.note?`<div class="small muted">${esc(p.note)}</div>`:''}</td>
+      <td class="num"><b>${esc(p.ukd)||'–'}</b></td><td class="num">${esc(p.birth)||'–'}</td>
+      <td class="num">${ts.length}</td>
+      <td class="num ${last?cls(last.total):'zero'}" style="font-weight:800">${last?sgn(last.total):'–'}</td>
+      <td class="num"><div class="btns" style="justify-content:flex-end">
+        <button class="btn green sm" data-calc="${p.id}">Hesapla</button>
+        <button class="btn blue sm" data-hist="${p.id}">Geçmiş</button>
+        <button class="btn ghost sm" data-edit="${p.id}">Düzenle</button>
+        <button class="trash" data-pdel="${p.id}" title="Sil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      </div></td></tr>`; }).join('')
+    : `<tr><td colspan="6" class="empty">${S.players.length?'Aramaya uyan sporcu yok.':'Henüz sporcu kaydı yok. Yukarıdan ilk sporcuyu ekleyin.'}</td></tr>`;
+}
+function resetPlayerForm(){ editingPlayer=null; ['pName','pUkd','pBirth','pNote'].forEach(i=>$(i).value=''); $('pSave').textContent='＋ Sporcuyu Kaydet'; $('pCancel').style.display='none'; }
+$('pSave').onclick = ()=>{
+  const name=$('pName').value.trim(); if(!name){ toast('Sporcunun adını girin'); $('pName').focus(); return; }
+  const data={name, ukd:$('pUkd').value.trim(), birth:$('pBirth').value.trim(), note:$('pNote').value.trim()};
+  if(editingPlayer){
+    const p=playerById(editingPlayer); Object.assign(p,data);
+    S.tournaments.forEach(t=>{ if(t.playerId===p.id) t.playerName=p.name; });
+    if(S.current.playerId===p.id){ S.current.name=p.name; }
+    logEvent(`Sporcu güncellendi: ${p.name} (UKD ${p.ukd||'-'})`); toast('Sporcu güncellendi');
+  } else {
+    if(S.players.some(p=>p.name.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'))){ toast('Bu isimde bir sporcu zaten kayıtlı'); return; }
+    S.players.push(Object.assign({id:uid()},data)); logEvent(`Sporcu eklendi: ${data.name} (UKD ${data.ukd||'-'})`); toast('Sporcu kaydedildi');
+  }
+  save(); resetPlayerForm(); renderPlayers();
+};
+$('pCancel').onclick = resetPlayerForm;
+$('pSearch').oninput = renderPlayers;
+$('pRows').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.calc){ const p=playerById(b.dataset.calc);
+    const open = ()=>{ S.current=blankCurrent(); S.current.playerId=p.id; S.current.name=p.name; S.current.ukd=p.ukd; save(); go('sonuc'); toast(p.name+' için yeni hesaplama açıldı'); };
+    const c=S.current; const dirty = !c.editingId && (c.tName || c.rounds.some(r=>r.name||r.ukd||r.res!=null));
+    if(dirty) confirmDo('Açık hesaplama değiştirilsin mi?','Kaydedilmemiş hesaplamadaki bilgiler silinecek.','Devam',open); else open();
+  }
+  if(b.dataset.hist){ histPlayer=b.dataset.hist; detailSel=''; go('detay'); setTimeout(()=>$('hPlayer').scrollIntoView({behavior:'smooth'}),60); }
+  if(b.dataset.edit){ const p=playerById(b.dataset.edit); editingPlayer=p.id;
+    $('pName').value=p.name; $('pUkd').value=p.ukd; $('pBirth').value=p.birth||''; $('pNote').value=p.note||'';
+    $('pSave').textContent='✓ Güncelle'; $('pCancel').style.display=''; window.scrollTo({top:0,behavior:'smooth'}); $('pName').focus(); }
+  if(b.dataset.pdel){ const p=playerById(b.dataset.pdel); const n=tourByPlayer(p.id).length;
+    confirmDo('Sporcu silinsin mi?', `${p.name} silinecek${n?` ve ${n} kayıtlı turnuvası da kaldırılacak`:''}.`,'Sil',()=>{
+      S.players=S.players.filter(x=>x.id!==p.id); S.tournaments=S.tournaments.filter(t=>t.playerId!==p.id);
+      if(S.current.playerId===p.id) S.current.playerId='';
+      logEvent(`Sporcu silindi: ${p.name}${n?` (+${n} turnuva)`:''}`); save(); renderPlayers(); toast('Sporcu silindi'); }); }
+});
+
+/* =========== TURNUVA YÖNETİMİ =========== */
+function renderTournaments(){
+  const f=$('tFilter').value;
+  $('tFilter').innerHTML = playerOptions(f, true, 'Tüm sporcular');
+  const q=$('tSearch').value.trim().toLocaleLowerCase('tr');
+  const list = S.tournaments.filter(t=>(!f||t.playerId===f) && (!q || (t.tName+' '+(t.tPlace||'')).toLocaleLowerCase('tr').includes(q)))
+    .sort((a,b)=>(b.tDate||'').localeCompare(a.tDate||'')||b.savedAt-a.savedAt);
+  $('tkCount').textContent=list.length;
+  $('tkGames').textContent=list.reduce((s,t)=>s+(t.games||0),0);
+  const tot=list.reduce((s,t)=>s+(t.total||0),0); $('tkDelta').textContent=sgn(tot); $('tkDelta').className='v '+cls(tot);
+  $('tRows').innerHTML = list.length ? list.map(t=>`<tr>
+      <td>${dateTxt(t.tDate)}</td>
+      <td><b>${esc(t.tName)}</b>${t.tPlace?`<div class="small muted">${esc(t.tPlace)}</div>`:''}</td>
+      <td>${esc(t.playerName)} <span class="small muted">(${esc(t.ukd)})</span></td>
+      <td class="num">${t.rounds.length}</td>
+      <td class="num">${scoreTxt(t.score||0)}/${t.games||0}</td>
+      <td class="num ${cls(t.total)}" style="font-weight:800">${sgn(t.total)}</td>
+      <td class="num"><b>${nz(t.newUkd,'–')}</b></td>
+      <td class="num"><div class="btns" style="justify-content:flex-end">
+        <button class="btn green sm" data-open="${t.id}">Aç</button>
+        <button class="btn blue sm" data-det="${t.id}">Detay</button>
+        <button class="btn ghost sm" data-dup="${t.id}" title="Aynı turnuvayı başka sporcu için kopyala">Kopyala</button>
+        <button class="trash" data-tdel="${t.id}" title="Sil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      </div></td></tr>`).join('')
+    : `<tr><td colspan="8" class="empty">${S.tournaments.length?'Filtreye uyan turnuva yok.':'Henüz kayıtlı turnuva yok. Hesaplama ekranında <b>Turnuvayı Kaydet</b> ile arşive ekleyin.'}</td></tr>`;
+}
+$('tFilter').onchange = renderTournaments; $('tSearch').oninput = renderTournaments;
+$('tNew').onclick = ()=>{ const c=S.current; const dirty=!c.editingId && (c.tName||c.rounds.some(r=>r.name||r.ukd||r.res!=null));
+  const doit=()=>{ const keep={playerId:c.playerId,name:c.name,ukd:c.ukd}; startNew(); Object.assign(S.current,keep); save(); go('sonuc'); toast('Yeni turnuva açıldı'); };
+  if(dirty) confirmDo('Yeni turnuva açılsın mı?','Kaydedilmemiş turnuva bilgileri silinecek (sporcu bilgisi korunur).','Devam',doit); else doit(); };
+$('tRows').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const id=b.dataset.open||b.dataset.det||b.dataset.dup||b.dataset.tdel; const t=S.tournaments.find(x=>x.id===id); if(!t) return;
+  if(b.dataset.open){ S.current={editingId:t.id, playerId:t.playerId, name:t.playerName, ukd:t.ukd, tName:t.tName, tDate:t.tDate, tPlace:t.tPlace, rounds:JSON.parse(JSON.stringify(t.rounds))};
+    save(); go('sonuc'); toast('Turnuva düzenleme için açıldı'); }
+  if(b.dataset.det){ detailSel=t.id; histPlayer=t.playerId; go('detay'); }
+  if(b.dataset.dup){ S.current=Object.assign(blankCurrent(),{tName:t.tName,tDate:t.tDate,tPlace:t.tPlace,rounds:t.rounds.map(()=>({name:'',ukd:'',res:null}))});
+    save(); go('sonuc'); toast('Turnuva bilgileri kopyalandı, sporcuyu seçin'); }
+  if(b.dataset.tdel) confirmDo('Turnuva silinsin mi?', `"${t.tName}" (${t.playerName}) arşivden kaldırılacak.`, 'Sil', ()=>{
+    S.tournaments=S.tournaments.filter(x=>x.id!==t.id); if(S.current.editingId===t.id) S.current.editingId=null; logEvent(`Turnuva silindi: ${t.tName} – ${t.playerName}`); save(); renderTournaments(); toast('Turnuva silindi'); });
+});
+$('tSetRounds').onclick = ()=>{
+  const n=Math.max(1,Math.min(30,parseInt($('tRoundCount').value,10)||0)); const r=S.current.rounds;
+  while(r.length<n) r.push({name:'',ukd:'',res:null});
+  let removed=0; while(r.length>n){ const last=r[r.length-1]; if(last.name||last.ukd||last.res!=null) break; r.pop(); removed++; }
+  save(); toast(r.length===n?`Tur sayısı ${n} olarak ayarlandı`:`Dolu turlar silinmedi (${r.length} tur)`); go('sonuc');
+};
+
+/* =========== DETAYLI SONUÇLAR =========== */
+let detailSel = '', histPlayer = '';
+function lineChart(points, opts){
+  // points: [{x:label, y:number}]
+  if(points.length<2) return `<div class="empty small">${opts.empty}</div>`;
+  const W=720,H=240,pl=48,pr=16,pt=18,pb=34;
+  const ys=points.map(p=>p.y); let mn=Math.min(...ys), mx=Math.max(...ys);
+  if(mx-mn<10){ mn-=5; mx+=5; } const pad=(mx-mn)*.12; mn-=pad; mx+=pad;
+  const X=i=>pl+(W-pl-pr)*(i/(points.length-1)), Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));
+  let g=''; for(let i=0;i<=4;i++){ const v=mn+(mx-mn)*i/4, y=Y(v);
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.08)"/><text x="${pl-8}" y="${y+4}" fill="#9fb2dc" font-size="11" text-anchor="end">${Math.round(v)}</text>`; }
+  const path=points.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join('');
+  const area=path+`L${X(points.length-1)},${H-pb}L${X(0)},${H-pb}Z`;
+  const step=Math.ceil(points.length/12);
+  const dots=points.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4.5" fill="${p.c||'#f5c542'}" stroke="#0b1630" stroke-width="2"><title>${esc(p.t||p.x)}: ${Math.round(p.y)}</title></circle>`+
+     (i%step===0||i===points.length-1?`<text x="${X(i)}" y="${H-12}" fill="#9fb2dc" font-size="11" text-anchor="${i===0?'start':i===points.length-1?'end':'middle'}">${esc(p.x)}</text>`:'')).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label)}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7bff" stop-opacity=".45"/><stop offset="1" stop-color="#3d7bff" stop-opacity="0"/></linearGradient></defs>
+    ${g}<path d="${area}" fill="url(#ga)"/><path d="${path}" fill="none" stroke="#5b9bff" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`;
+}
+function getDetailT(){
+  if(detailSel && detailSel!=='current'){ const t=S.tournaments.find(x=>x.id===detailSel); if(t) return {t:{ukd:t.ukd,rounds:t.rounds,name:t.playerName,tName:t.tName,tDate:t.tDate,tPlace:t.tPlace}, k:t.k, cap:t.cap, playerId:t.playerId}; }
+  const c=S.current; return {t:{ukd:c.ukd,rounds:c.rounds,name:c.name,tName:c.tName,tDate:c.tDate,tPlace:c.tPlace}, k:S.settings.k, cap:S.settings.cap, playerId:c.playerId, current:true};
+}
+function renderDetail(){
+  const opts = `<option value="current">● Açık hesaplama${S.current.tName?' – '+esc(S.current.tName):''}</option>` +
+    S.tournaments.slice().sort((a,b)=>(b.tDate||'').localeCompare(a.tDate||'')).map(t=>`<option value="${t.id}">${dateTxt(t.tDate)} · ${esc(t.tName)} · ${esc(t.playerName)}</option>`).join('');
+  $('dSel').innerHTML=opts; $('dSel').value = detailSel && S.tournaments.some(t=>t.id===detailSel) ? detailSel : 'current';
+  const D=getDetailT(), t=D.t, R=compute(t,D.k,D.cap);
+  $('dHead').innerHTML = `<b style="color:#fff">${esc(t.name)||'Sporcu girilmedi'}</b> · UKD ${esc(t.ukd)||'–'} · ${esc(t.tName)||'Turnuva adı yok'} · ${dateTxt(t.tDate)} · ${esc(t.tPlace)||'–'} · K=${R.k}, fark sınırı ${R.cap}`;
+  const kp=[['Oynanan Tur',R.games],['Puan',scoreTxt(R.score)+' / '+R.games],['Beklenen',fmt(R.exp,2)],['Rakip Ort.',R.avg!=null?Math.round(R.avg):'–'],
+    ['Performans',nz(R.perf,'–')],['G / B / M',`${R.w} / ${R.d} / ${R.l}`],['Toplam Değişim',`<span class="${cls(R.total)}">${sgn(R.total)}</span>`],['Yeni UKD',`<span style="color:var(--gold)">${nz(R.newUkd,'–')}</span>`]];
+  $('dKpis').innerHTML = kp.map(([k,v])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const pts = R.my>0 ? [{x:'Başlangıç',y:R.my}] : [];
+  R.rows.forEach((o,i)=>{ if(o.after!=null) pts.push({x:(i+1)+'. Tur', y:o.after, t:(t.rounds[i].name||'Rakip')+' ('+resTxt(t.rounds[i].res)+')',
+    c: t.rounds[i].res===1?'#34c35a':t.rounds[i].res===0.5?'#f0a020':'#ff4a4f'}); });
+  $('dChart').innerHTML = lineChart(pts,{label:'Tur tur UKD değişimi', empty:'Grafik için sporcunun UKD\'sini ve en az bir sonucu girin.'});
+  $('dRows').innerHTML = t.rounds.length ? t.rounds.map((r,i)=>{ const o=R.rows[i]; return `<tr>
+    <td class="n">${i+1}.</td><td>${esc(r.name)||'<span class="muted">–</span>'}</td><td class="num">${esc(r.ukd)||"UKD'siz"}</td>
+    <td class="num">${o.diff!=null?(o.diff>0?'+':'')+Math.round(o.diff):'–'}</td><td class="num">${o.exp!=null?fmt(o.exp,2):'–'}</td>
+    <td class="num"><b>${resTxt(r.res)}</b></td><td class="num small muted">${o.delta!=null?`${R.k} × (${resTxt(r.res)} − ${fmt(o.exp,2)})`:'–'}</td><td class="num ${o.delta!=null?cls(o.delta):'zero'}" style="font-weight:800">${o.delta!=null?sgn(o.delta):'–'}</td>
+    <td class="num ${o.cum!=null?cls(o.cum):'zero'}">${o.cum!=null?sgn(o.cum):'–'}</td><td class="num"><b>${o.after!=null?Math.round(o.after):'–'}</b></td></tr>`; }).join('')
+    : `<tr><td colspan="10" class="empty">Bu turnuvada tur yok.</td></tr>`;
+  $('dFormula').innerHTML = formulaHTML(R, t);
+
+  // Sporcu geçmişi
+  if(!histPlayer || !playerById(histPlayer)) histPlayer = D.playerId || (S.players[0]&&S.players[0].id) || '';
+  $('hPlayer').innerHTML = playerOptions(histPlayer, !S.players.length, '— Kayıtlı sporcu yok —');
+  const ts = histPlayer ? tourByPlayer(histPlayer) : [];
+  const hp=[]; if(ts.length){ hp.push({x:'Başlangıç',y:parseFloat(ts[0].ukd)||0}); ts.forEach(x=>{ if(x.newUkd!=null) hp.push({x:dateTxt(x.tDate), y:x.newUkd, t:x.tName, c:x.total>=0?'#34c35a':'#ff4a4f'}); }); }
+  $('hChart').innerHTML = lineChart(hp,{label:'Sporcunun turnuvalar boyunca UKD gelişimi', empty:'Bu sporcu için kaydedilmiş turnuva yok. Hesaplama ekranında turnuvayı kaydedince gelişim grafiği burada oluşur.'});
+  $('hRows').innerHTML = ts.length ? ts.map(x=>`<tr><td>${dateTxt(x.tDate)}</td><td><a href="#detay" data-hd="${x.id}">${esc(x.tName)}</a></td><td class="num">${esc(x.ukd)}</td>
+    <td class="num">${scoreTxt(x.score||0)}/${x.games||0}</td><td class="num ${cls(x.total)}" style="font-weight:800">${sgn(x.total)}</td><td class="num"><b>${nz(x.newUkd,'–')}</b></td></tr>`).join('')
+    : `<tr><td colspan="6" class="empty">Kayıtlı turnuva yok.</td></tr>`;
+}
+$('dSel').onchange = e=>{ detailSel=e.target.value; const t=S.tournaments.find(x=>x.id===detailSel); if(t) histPlayer=t.playerId; renderDetail(); };
+$('hPlayer').onchange = e=>{ histPlayer=e.target.value; renderDetail(); };
+$('hRows').addEventListener('click', e=>{ const a=e.target.closest('[data-hd]'); if(!a) return; e.preventDefault(); detailSel=a.dataset.hd; renderDetail(); window.scrollTo({top:0,behavior:'smooth'}); });
+$('dCopy').onclick = async ()=>{
+  const D=getDetailT(), t=D.t, R=compute(t,D.k,D.cap);
+  let s=`ORHANİYESPOR SATRANÇ KULÜBÜ – UKD HESAPLAMA\nSporcu: ${t.name||'-'} (UKD ${t.ukd||'-'})\nTurnuva: ${t.tName||'-'} | ${dateTxt(t.tDate)} | ${t.tPlace||'-'}\n\n`;
+  t.rounds.forEach((r,i)=>{ const o=R.rows[i]; s+=`${i+1}. Tur: ${r.name||'-'} (${r.ukd||"UKD'siz"}) → ${resTxt(r.res)}  [${o.delta!=null?sgn(o.delta):'–'}]\n`; });
+  s+=`\nPuan: ${scoreTxt(R.score)}/${R.games} | Rakip ort.: ${R.avg!=null?Math.round(R.avg):'–'} | Performans: ${nz(R.perf,'–')}\nToplam UKD değişimi: ${sgn(R.total)} | Yeni UKD (tahmini): ${nz(R.newUkd,'–')}\nYetkili: Levent Şanlı`;
+  if(window.AndroidBridge && AndroidBridge.copyText(s)==='ok'){ toast('Özet panoya kopyalandı'); return; } try{ await navigator.clipboard.writeText(s); toast('Özet panoya kopyalandı'); }catch(e){ toast('Kopyalanamadı – tarayıcı izin vermedi'); }
+};
+
+/* =========== AYARLAR / YEDEK =========== */
+function renderSettings(){ $('sK').value=String(S.settings.k); $('sCap').value=String(S.settings.cap); $('sAsk').value=S.settings.ask; renderSnaps(); renderLog(); if(window.__ghRender) window.__ghRender(); }
+const tsTxt = t => new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function renderLog(){
+  $('logRows').innerHTML = S.log.length ? S.log.map(e=>`<tr><td class="small" style="white-space:nowrap">${tsTxt(e.t)}</td><td>${esc(e.x)}</td></tr>`).join('')
+    : '<tr><td colspan="2" class="empty">Henüz işlem yok. Sporcu ekledikçe ve turnuva kaydettikçe burada görünür.</td></tr>';
+}
+function renderSnaps(){
+  const a=readSnaps(); $('snapCount').textContent=a.length+' kopya';
+  $('snapRows').innerHTML = a.length ? a.map((x,i)=>`<tr><td>${tsTxt(x.t)}</td><td class="num">${x.p}</td><td class="num">${x.n}</td><td class="num"><button class="btn ghost sm" data-snap="${i}">Geri Yükle</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">Henüz otomatik yedek yok. İlk kayıtla birlikte oluşur.</td></tr>';
+}
+$('snapRows').addEventListener('click', e=>{
+  const b=e.target.closest('[data-snap]'); if(!b) return; const x=readSnaps()[+b.dataset.snap]; if(!x) return;
+  confirmDo('Bu yedek geri yüklensin mi?', `${tsTxt(x.t)} tarihli yedek (${x.p} sporcu, ${x.n} turnuva) şimdiki verilerin yerine geçecek. Şimdiki durum da önce yedeklenir.`, 'Geri Yükle', ()=>{
+    lastSnapAt=0; autoSnapshot(true);
+    S.settings=Object.assign({k:20,cap:350,ask:'ask'}, x.d.settings||{}); S.players=x.d.players||[]; S.tournaments=x.d.tournaments||[];
+    logEvent(`Otomatik yedek geri yüklendi: ${tsTxt(x.t)}`); save(); renderSettings(); toast('Yedek geri yüklendi'); });
+});
+$('logCopy').onclick = async ()=>{ const t=S.log.map(e=>tsTxt(e.t)+'  '+e.x).join('\n')||'(boş)';
+  if(window.AndroidBridge && AndroidBridge.copyText(t)==='ok'){ toast('İşlem kaydı kopyalandı'); return; }
+  try{ await navigator.clipboard.writeText(t); toast('İşlem kaydı kopyalandı'); }catch(e){ toast('Kopyalanamadı'); } };
+$('sK').onchange=e=>{ S.settings.k=+e.target.value; logEvent('K katsayısı '+S.settings.k+' yapıldı'); save(); toast('K katsayısı '+S.settings.k+' olarak ayarlandı'); };
+$('sCap').onchange=e=>{ S.settings.cap=+e.target.value; logEvent('UKD fark sınırı '+S.settings.cap+' yapıldı'); save(); toast('Fark sınırı '+S.settings.cap); };
+$('sAsk').onchange=e=>{ S.settings.ask=e.target.value; save(); toast('Ayar kaydedildi'); };
+$('bExport').onclick = async ()=>{ const txt=JSON.stringify(S,null,1); $('bText').value=txt;
+  try{ await navigator.clipboard.writeText(txt); toast('Yedek panoya kopyalandı'); }catch(e){ $('bText').select(); toast('Yedek aşağıda – seçip kopyalayın'); } };
+function importData(txt){
+  try{ const d=JSON.parse(txt); if(!d||!Array.isArray(d.players)||!Array.isArray(d.tournaments)) throw 0;
+    confirmDo('Yedek yüklensin mi?', `${d.players.length} sporcu ve ${d.tournaments.length} turnuva yüklenecek; mevcut verilerin yerine geçecek.`,'Yükle',()=>{
+      const keepLog=S.log; autoSnapshot(true); S={settings:Object.assign({k:20,cap:350,ask:'ask'},d.settings||{}), players:d.players, tournaments:d.tournaments, current:d.current||blankCurrent(), log:Array.isArray(d.log)?d.log:keepLog};
+      logEvent(`Yedek yüklendi: ${d.players.length} sporcu, ${d.tournaments.length} turnuva`); save(); renderSettings(); toast('Yedek yüklendi'); });
+  }catch(e){ toast('Geçersiz yedek verisi'); }
+}
+$('bImport').onclick = ()=> importData($('bText').value);
+$('bFile').onchange = e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('bText').value=r.result; importData(r.result); }; r.readAsText(f); e.target.value=''; };
+$('bReset').onclick = ()=> confirmDo('Tüm veriler silinsin mi?','Sporcular, turnuvalar ve açık hesaplama kalıcı olarak silinir. Önce yedek almanız önerilir.','Hepsini Sil',()=>{
+  autoSnapshot(true); lastSnapAt=0; const keepLog=S.log; S={settings:{k:20,cap:350,ask:'ask'},players:[],tournaments:[],current:blankCurrent(),log:keepLog}; logEvent('Tüm veriler silindi (öncesi otomatik yedeklendi)'); save(); renderSettings(); toast('Tüm veriler silindi'); });
+
+$('modal').addEventListener('click', e=>{ if(e.target.id==='modal') $('modal').classList.remove('open'); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('modal').classList.remove('open'); });
+
+
+/* =========== BULUT SENKRONİZASYONU (anlık kayıt, tüm cihazlar) =========== */
+(function cloud(){
+  const chip=$('cloud'), txt=$('cloudTxt');
+  const setStatus=(st,msg)=>{ chip.className='cloud '+st; txt.textContent=msg; };
+  const SEG=/^[A-Za-z0-9_\-.~:@+]{1,200}$/;
+  const device = (()=>{ try{ let d=localStorage.getItem(KEY+'-device'); if(!d){ d=uid(); localStorage.setItem(KEY+'-device',d); } return d; }catch(e){ return uid(); } })();
+  let db=null, uidUser=null, readOnly=false, synced={}, ready={players:false,tournaments:false,settings:false,log:false}, draftReady=false;
+  let timer=null, running=false, again=false, pendingRender=false, lastDraftTs=0, loadTimer=null;
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const allReady=()=>ready.players&&ready.tournaments&&ready.settings&&ready.log;
+
+  function desired(){
+    const m={};
+    S.players.forEach(p=>{ if(p&&SEG.test(p.id)) m['players/'+p.id]=JSON.stringify(p); });
+    S.tournaments.forEach(t=>{ if(t&&SEG.test(t.id)) m['tournaments/'+t.id]=JSON.stringify(t); });
+    m['config/settings']=JSON.stringify(S.settings);
+    m['config/log']=JSON.stringify({items:S.log.slice(0,500)});
+    if(uidUser) m['data/users/'+uidUser+'/draft']=null; // ayrı yönetilir
+    return m;
+  }
+  function draftBody(){ return JSON.stringify(S.current); }
+  let draftSynced=null;
+
+  async function writeOne(path, body){ if(body==null) await db.doc(path).delete(); else await db.doc(path).set(JSON.parse(body)); }
+  async function runSync(){
+    if(!db || readOnly || !allReady()) return;
+    if(running){ again=true; return; }
+    running=true;
+    try{
+      const want=desired(); const jobs=[];
+      for(const k in want){ if(k.startsWith('data/users/')) continue; if(synced[k]!==want[k]) jobs.push([k,want[k]]); }
+      for(const k in synced){ if(!(k in want) && (k.startsWith('players/')||k.startsWith('tournaments/'))) jobs.push([k,null]); }
+      let dj=null;
+      if(uidUser && draftReady){ const b=draftBody(); if(b!==draftSynced) dj=b; }
+      if(jobs.length||dj){
+        setStatus('busy','Buluta kaydediliyor…');
+        for(const [k,b] of jobs){ await writeOne(k,b); if(b==null) delete synced[k]; else synced[k]=b; }
+        if(dj){ lastDraftTs=Date.now(); await db.doc('data/users/'+uidUser+'/draft').set({current:JSON.parse(dj), ts:lastDraftTs, device}); draftSynced=dj; }
+      }
+      setStatus('ok','Bulutta kayıtlı · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
+    }catch(e){
+      const c=e&&e.code;
+      if(c==='invalid_argument'){ readOnly=true; document.body.classList.add('readonly'); setStatus('warn','Salt okunur – kaydetme yetkisi yok'); }
+      else if(c==='quota_exceeded'){ setStatus('warn','Bulut kotası dolu'); toast('Bulut alanı doldu: eski turnuvaları silin veya yedek alın.'); }
+      else if(c==='revoked'){ setStatus('warn','Bulut erişimi kapandı – yalnızca bu cihaz'); db=null; }
+      else { setStatus('warn','Kaydedilemedi, tekrar denenecek'); setTimeout(schedule, 4000+Math.random()*2000); }
+    }finally{
+      running=false; if(again){ again=false; schedule(); }
+    }
+  }
+  function schedule(){ clearTimeout(timer); timer=setTimeout(runSync, 450); }
+  window.__cloudSync = schedule;
+
+  function rerender(){
+    const a=document.activeElement;
+    if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ pendingRender=true; return; }
+    pendingRender=false; renderView();
+  }
+  document.addEventListener('focusout', ()=>setTimeout(()=>{ if(pendingRender) rerender(); },50));
+  function persistLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  function markLoaded(){ if(allReady()){ clearTimeout(loadTimer); if(!chip.classList.contains('busy')||txt.textContent.startsWith('Buluta bağ')) setStatus('ok','Bulutta kayıtlı'); schedule(); } }
+  const onErr = e=>{ clearTimeout(loadTimer); if(e&&e.code==='revoked'){ setStatus('warn','Bulut erişimi kapandı – yalnızca bu cihaz'); db=null; } else setStatus('warn','Bulut bağlantısı kesildi – sayfayı yeniden açın'); };
+
+  function collSnap(name, key){
+    return snap=>{
+      const remote=snap.docs.map(d=>d.data()).filter(Boolean);
+      if(!ready[key]){
+        if(snap.metadata.fromCache && snap.empty) return; // kesin cevabı bekle
+        if(!(snap.empty && S[key].length)) S[key]=clone(remote); // boş bulut + yerel veri = ilk yükleme (taşıma)
+        if(!snap.metadata.fromCache) ready[key]=true;
+      } else S[key]=clone(remote);
+      Object.keys(synced).forEach(k=>{ if(k.startsWith(name+'/')) delete synced[k]; });
+      snap.docs.forEach(d=>{ const b=d.data(); if(b) synced[name+'/'+d.id]=JSON.stringify(b); });
+      persistLocal(); rerender(); markLoaded();
+    };
+  }
+
+  (async ()=>{
+    loadTimer=setTimeout(()=>setStatus('warn','Buluta ulaşılamıyor – veriler bu cihazda tutuluyor'),10000);
+    try{ db = await claude.use('db'); }catch(e){ db=null; }
+    if(!db){ clearTimeout(loadTimer); let canStore=false; try{ localStorage.setItem(KEY+'-t','1'); localStorage.removeItem(KEY+'-t'); canStore=true; }catch(e){}
+      if(!canStore){ setStatus('warn','Önizleme modu – veriler kaydedilmez. Dosyayı tarayıcıda açın.'); toast('Bu ekranda veriler kaydedilmiyor: dosyayı Safari/Chrome ile açın'); return; }
+      const isIOSApp = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ukd) || window.navigator.standalone===true;
+      setStatus((window.AndroidBridge||isIOSApp)?'ok':'warn', window.AndroidBridge ? 'Android uygulaması – veriler bu telefonda' : isIOSApp ? 'iPhone uygulaması – veriler bu cihazda' : window.__STANDALONE ? 'Çevrimdışı sürüm – veriler bu cihazda' : 'Bulut kapalı – veriler yalnızca bu cihazda'); return; }
+    let user=null; try{ user=await claude.use('user'); }catch(e){}
+    if(user){
+      try{ uidUser = await user.id(); }catch(e){}
+      try{ const w = await user.can('data.write'); if(w===false){ readOnly=true; document.body.classList.add('readonly'); } }catch(e){}
+    }
+    if(uidUser && !SEG.test(uidUser)) uidUser=null;
+    db.collection('players').onSnapshot(collSnap('players','players'), onErr);
+    db.collection('tournaments').onSnapshot(collSnap('tournaments','tournaments'), onErr);
+    db.doc('config/log').onSnapshot(snap=>{
+      if(snap.exists){ const d=snap.data()||{}; const remote=Array.isArray(d.items)?d.items:[];
+        const seen=new Set(); const merged=[];
+        remote.concat(S.log).forEach(e=>{ if(!e) return; const k=e.t+'|'+e.x; if(!seen.has(k)){ seen.add(k); merged.push(e); } });
+        merged.sort((a,b)=>b.t-a.t); S.log=merged.slice(0,500); synced['config/log']=JSON.stringify(d); ready.log=true; persistLocal(); rerender(); }
+      else if(!snap.metadata.fromCache){ ready.log=true; }
+      markLoaded();
+    }, onErr);
+    db.doc('config/settings').onSnapshot(snap=>{
+      if(snap.exists){ S.settings=Object.assign({k:20,cap:350,ask:'ask'}, snap.data()); synced['config/settings']=JSON.stringify(snap.data()); ready.settings=true; persistLocal(); rerender(); }
+      else if(!snap.metadata.fromCache){ ready.settings=true; }
+      markLoaded();
+    }, onErr);
+    if(uidUser){
+      db.doc('data/users/'+uidUser+'/draft').onSnapshot(snap=>{
+        if(snap.exists){
+          const d=snap.data();
+          if(d && d.current && d.device!==device && (d.ts||0)>lastDraftTs){ S.current=Object.assign(blankCurrent(), clone(d.current)); lastDraftTs=d.ts||0; draftSynced=JSON.stringify(S.current); persistLocal(); rerender(); }
+          else if(d && d.current && !draftReady) draftSynced=JSON.stringify(d.current);
+        }
+        if(!snap.metadata.fromCache || snap.exists){ draftReady=true; schedule(); }
+      }, ()=>{});
+    }
+    if(readOnly) setStatus('warn','Salt okunur – yalnızca görüntüleme');
+  })();
+})();
+
+
+/* =========== DIŞA AKTAR: E-posta, Excel, Drive, Telefon, WhatsApp =========== */
+(function exporter(){
+  const XMIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  let downloads=null, mcp=null, busy=false;
+  (async()=>{ try{ downloads=await claude.use('downloads'); }catch(e){} try{ mcp=await claude.use('mcp'); }catch(e){} })();
+  const today=()=>new Date().toLocaleDateString('tr-TR');
+  const fileDate=()=>new Date().toISOString().slice(0,10);
+  const safe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
+  function msg(html, kind){ const m=$('xMsg'); m.style.display=html?'block':'none'; m.className='xsub small '+(kind||''); m.innerHTML=html||''; }
+
+  function asT(t){ return {name:t.playerName, ukd:t.ukd, tName:t.tName, tDate:t.tDate, tPlace:t.tPlace, rounds:t.rounds, k:t.k, cap:t.cap}; }
+  function scopeList(){
+    const o=[['current','Açık hesaplama'+(S.current.tName?' – '+S.current.tName:'')]];
+    S.tournaments.slice().sort((a,b)=>(b.tDate||'').localeCompare(a.tDate||'')).forEach(t=>o.push(['t:'+t.id, dateTxt(t.tDate)+' · '+t.tName+' · '+t.playerName]));
+    o.push(['all','Tüm kayıtlı turnuvalar ('+S.tournaments.length+')'],['players','Sporcu listesi ('+S.players.length+')'],['backup','Tam yedek (sporcular + turnuvalar)']);
+    return o;
+  }
+  function resolve(scope){
+    const c=S.current;
+    if(scope==='current') return {label:c.tName||'Açık hesaplama', ts:[{name:c.name,ukd:c.ukd,tName:c.tName,tDate:c.tDate,tPlace:c.tPlace,rounds:c.rounds,k:S.settings.k,cap:S.settings.cap}], players:false};
+    if(scope.startsWith('t:')){ const t=S.tournaments.find(x=>x.id===scope.slice(2)); if(t) return {label:t.tName+' – '+t.playerName, ts:[asT(t)], players:false}; }
+    if(scope==='players') return {label:'Sporcu Listesi', ts:[], players:true};
+    if(scope==='backup') return {label:'Tam Yedek', ts:S.tournaments.map(asT), players:true};
+    return {label:'Tüm Turnuvalar', ts:S.tournaments.map(asT), players:false};
+  }
+
+  function textOf(sel){
+    let s=`ORHANİYESPOR SATRANÇ KULÜBÜ – UKD HESAPLAMA\n${sel.label} · ${today()}\n`;
+    sel.ts.forEach(t=>{
+      const R=compute(t,t.k,t.cap);
+      s+=`\nSporcu: ${t.name||'-'} (UKD ${t.ukd||'-'})\nTurnuva: ${t.tName||'-'} | ${dateTxt(t.tDate)} | ${t.tPlace||'-'}\n`;
+      t.rounds.forEach((r,i)=>{ const o=R.rows[i]; s+=`${i+1}. Tur: ${r.name||'-'} (${r.ukd||"UKD'siz"}) → ${resTxt(r.res)}${o.delta!=null?`  ${R.k}×(${resTxt(r.res)}−${fmt(o.exp,2)}) = ${sgn(o.delta)}`:''}\n`; });
+      s+=`Puan ${scoreTxt(R.score)}/${R.games} · Beklenen ${fmt(R.exp,2)} · Performans ${nz(R.perf,'–')}\n`;
+      if(R.my>0&&R.games) s+=`Yeni UKD = ${Math.round(R.my)} + ${R.k} × (${scoreTxt(R.score)} − ${fmt(R.exp,2)}) = ${R.newUkd} (${sgn(R.total)})\n`;
+    });
+    if(sel.players){ s+=`\nSPORCULAR (${S.players.length})\n`; S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'tr')).forEach(p=>s+=`• ${p.name} – UKD ${p.ukd||'-'}\n`); }
+    if(!sel.ts.length && !sel.players) s+='\n(Aktarılacak turnuva yok)\n';
+    return s+'\nYetkili: Levent Şanlı';
+  }
+
+  /* Bağımsız mini .xlsx yazıcı (internet gerektirmez) */
+  const CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+  function crc32(u){ let c=0xFFFFFFFF; for(let i=0;i<u.length;i++) c=CRC[(c^u[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+  function zip(files){ // files: [{name, data:Uint8Array}] – sıkıştırmasız (STORE)
+    const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+    files.forEach(f=>{ const nm=enc.encode(f.name), d=f.data, crc=crc32(d);
+      const h=new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+      h.setUint16(10,0,true); h.setUint16(12,0x21,true); h.setUint32(14,crc,true); h.setUint32(18,d.length,true); h.setUint32(22,d.length,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+      parts.push(new Uint8Array(h.buffer),nm,d);
+      const c=new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true);
+      c.setUint16(12,0,true); c.setUint16(14,0x21,true); c.setUint32(16,crc,true); c.setUint32(20,d.length,true); c.setUint32(24,d.length,true); c.setUint16(28,nm.length,true);
+      c.setUint32(42,off,true); central.push(new Uint8Array(c.buffer),nm); off+=30+nm.length+d.length; });
+    const csize=central.reduce((a,x)=>a+x.length,0);
+    const e=new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,csize,true); e.setUint32(16,off,true);
+    const all=[...parts,...central,new Uint8Array(e.buffer)], out=new Uint8Array(all.reduce((a,x)=>a+x.length,0)); let p=0; all.forEach(x=>{ out.set(x,p); p+=x.length; }); return out;
+  }
+  const xesc=v=>String(v).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const colName=i=>{ let s=''; i++; while(i){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; };
+  function sheetXml(rows, widths, boldRows){
+    const cols=widths&&widths.length?'<cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>':'';
+    const body=rows.map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((v,ci)=>{ if(v===''||v==null) return ''; const ref=colName(ci)+(ri+1), st=boldRows&&boldRows.includes(ri)?' s="1"':'';
+      return typeof v==='number'&&isFinite(v)?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xesc(v)}</t></is></c>`; }).join('')+'</row>').join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols}<sheetData>${body}</sheetData></worksheet>`;
+  }
+  function makeXlsx(sheets){ // [{name, rows, widths, bold}]
+    const enc=new TextEncoder(), f=(n,t)=>({name:n,data:enc.encode(t)});
+    const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+    const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+    const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
+    const wbr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+    const st=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>`;
+    return zip([f('[Content_Types].xml',ct),f('_rels/.rels',rels),f('xl/workbook.xml',wb),f('xl/_rels/workbook.xml.rels',wbr),f('xl/styles.xml',st),
+      ...sheets.map((s,i)=>f(`xl/worksheets/sheet${i+1}.xml`,sheetXml(s.rows,s.widths,s.bold)))]);
+  }
+  const num=v=>{ const n=parseFloat(v); return isNaN(n)?'':n; };
+  const r2=v=>v==null?'':Math.round(v*100)/100;
+  async function buildXlsx(sel){
+    const sheets=[];
+    if(sel.ts.length){
+      const sum=[['Orhaniyespor Satranç Kulübü – UKD Hesaplama'],[sel.label+' · '+today()],[],
+        ['Tarih','Turnuva','Yer','Sporcu','Başlangıç UKD','K','Tur','Puan','Beklenen Puan','Rakip Ort.','Performans','Toplam Değişim','Yeni UKD']];
+      const rows=[['Turnuva','Sporcu','Tur','Rakip','Rakip UKD','UKD Farkı','Beklenen Skor','Gerçek Skor','Hesap: K × (Gerçek − Beklenen)','Değişim','Kümülatif','UKD (tur sonu)']];
+      sel.ts.forEach(t=>{ const R=compute(t,t.k,t.cap);
+        sum.push([dateTxt(t.tDate),t.tName||'',t.tPlace||'',t.name||'',num(t.ukd),R.k,t.rounds.length,R.score,r2(R.exp),R.avg!=null?Math.round(R.avg):'',nz(R.perf,''),r2(R.total),nz(R.newUkd,'')]);
+        t.rounds.forEach((r,i)=>{ const o=R.rows[i];
+          rows.push([t.tName||'',t.name||'',i+1,r.name||'',num(r.ukd)===''?"UKD'siz":num(r.ukd),o.diff!=null?Math.round(o.diff):'',r2(o.exp),r.res==null?'':r.res,
+            o.delta!=null?`${R.k} × (${resTxt(r.res)} − ${fmt(o.exp,2)})`:'',r2(o.delta),r2(o.cum),o.after!=null?Math.round(o.after):'']); });
+      });
+      sum.push([],['Formül: Yeni UKD = Mevcut UKD + K × (Gerçek Skor − Beklenen Skor)'],['Yetkili: Levent Şanlı']);
+      sheets.push({name:'Özet',rows:sum,widths:[12,28,18,22,13,5,6,7,13,11,11,14,10],bold:[0,3]});
+      sheets.push({name:'Turlar',rows,widths:[26,22,5,24,10,10,13,11,28,10,11,14],bold:[0]});
+    }
+    if(sel.players){
+      const pr=[['Adı Soyadı','UKD','Doğum Yılı','Not','Turnuva Sayısı']];
+      S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'tr')).forEach(p=>pr.push([p.name,num(p.ukd),num(p.birth),p.note||'',S.tournaments.filter(t=>t.playerId===p.id).length]));
+      sheets.push({name:'Sporcular',rows:pr,widths:[26,8,10,28,14],bold:[0]});
+    }
+    if(!sheets.length) sheets.push({name:'Özet',rows:[['Aktarılacak veri yok']]});
+    return makeXlsx(sheets);
+  }
+  function plainDownload(filename, data, mime){
+    try{ const blob=data instanceof Blob?data:new Blob([data],{type:mime||'application/octet-stream'}); const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); return true; }catch(e){ return false; }
+  }
+  window.__plainDownload=plainDownload;
+  function b64(u8){ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); }
+  const fname=sel=>`Orhaniyespor UKD - ${safe(sel.label)} - ${fileDate()}.xlsx`;
+
+  async function saveFile(sel, viaPhone){
+    msg('Excel dosyası hazırlanıyor…');
+    let data; try{ data=await buildXlsx(sel); }catch(e){ msg('Excel dosyası oluşturulamadı.','err'); return; }
+    const iosB = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ukd;
+    if(iosB){ iosB.postMessage({action: viaPhone?'share':'save', filename: fname(sel), base64: b64(data), mime: XMIME});
+      msg(viaPhone?'✓ Paylaşım menüsü açılıyor: <b>Dosyalar\'a Kaydet</b>, WhatsApp, Mail ya da Drive\'ı seçin.':'✓ Kaydetme menüsü açılıyor: <b>Dosyalar\'a Kaydet</b>\'i seçin.','ok'); return; }
+    if(window.AndroidBridge){ const r=viaPhone?AndroidBridge.shareFile(fname(sel),b64(data),XMIME):AndroidBridge.saveFile(fname(sel),b64(data),XMIME);
+      msg(r==='ok'?(viaPhone?'✓ Dosya hazır: açılan menüden WhatsApp, Gmail, Drive ya da başka bir uygulamayı seçin.':'✓ Excel dosyası telefonun <b>İndirilenler</b> klasörüne kaydedildi.'):'Dosya kaydedilemedi.', r==='ok'?'ok':'err'); return; }
+    if(!downloads && viaPhone && navigator.canShare){
+      try{ const file=new File([data], fname(sel), {type:XMIME});
+        if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Orhaniyespor UKD'}); msg('✓ Paylaşıldı.','ok'); return; } }
+      catch(e){ if(e && e.name==='AbortError'){ msg('Paylaşım iptal edildi.'); return; } }
+    }
+    if(!downloads){ if(plainDownload(fname(sel),data,XMIME)) msg(viaPhone?'✓ Dosya indirildi. Telefonda <b>İndirilenler / Dosyalar</b> klasöründe bulabilirsiniz.':'✓ Excel dosyası indirildi.','ok'); else msg('Dosya kaydedilemedi.','err'); return; }
+    try{ await downloads.save({filename:fname(sel), data});
+      msg(viaPhone?'✓ Dosya hazır. Telefonda açılan menüden <b>Dosyalar\'a Kaydet</b>, WhatsApp, Mail ya da Drive\'ı seçebilirsiniz.':'✓ Excel dosyası kaydedildi.','ok');
+    }catch(e){ const c=e&&e.code;
+      if(c==='declined') msg('Kaydetme iptal edildi.');
+      else if(c==='rate_limited') msg('Önceki kaydetme penceresi hâlâ açık; birkaç saniye sonra tekrar deneyin.','err');
+      else msg('Dosya kaydedilemedi ('+esc(c||'hata')+').','err'); }
+  }
+  async function toDrive(sel){
+    if(!mcp && window.AndroidBridge){ await saveFile(sel,true); msg('Açılan paylaşım menüsünden <b>Drive</b>\'ı seçerek dosyayı Google Drive\'a kaydedebilirsiniz.','ok'); return; }
+    if(!mcp){ msg('Google Drive bu görünümde kullanılamıyor. Programı claude.ai\'da kendi hesabınızla açın ya da <b>Telefona Aktar</b> ile paylaşıp Drive\'ı seçin.','err'); return; }
+    msg('Google Drive\'a yükleniyor… (ilk seferde Claude izin isteyebilir)');
+    let data; try{ data=await buildXlsx(sel); }catch(e){ msg('Excel dosyası oluşturulamadı.','err'); return; }
+    const title=`Orhaniyespor UKD - ${safe(sel.label)} - ${fileDate()}`;
+    try{
+      const r=await mcp.callTool('Google Drive','create_file',{title, base64Content:b64(data), contentMimeType:XMIME});
+      const p=r&&r.payload; const f=(p&&(p.file||p))||{};
+      const id=f.id||f.fileId; let url=f.webViewLink||f.alternateLink||f.url||(id?`https://drive.google.com/open?id=${encodeURIComponent(id)}`:'');
+      msg(`✓ "${esc(title)}" Google Drive'a Google E-Tablolar dosyası olarak kaydedildi.`+(url&&/^https:\/\//.test(url)?` <a href="${esc(url)}" target="_blank" rel="noopener">Drive'da aç ›</a>`:''),'ok');
+    }catch(e){ const c=e&&e.code;
+      const M={server_not_connected:'Google Drive bağlı değil. claude.ai\'da <b>Ayarlar → Bağlayıcılar</b> bölümünden Google Drive\'ı ekleyip tekrar deneyin.',
+        needs_reauth:'Google Drive bağlantısının süresi dolmuş. claude.ai\'da <b>Ayarlar → Bağlayıcılar</b>\'dan yeniden bağlayın.',
+        selection_required:'Birden fazla Google Drive bağlantınız var; Claude\'un sorduğu pencereden birini seçin.',
+        approval_required:'Drive\'a kaydetmek için izin vermeniz gerekiyor. Claude izin sorduğunda <b>İzin ver</b>\'i seçip tekrar deneyin.',
+        not_in_manifest:'Bu sayfa için Google Drive izni kapalı. İzin verip tekrar deneyin.',
+        blocked_by_policy:'Kuruluş ayarlarınız bu Drive işlemine izin vermiyor.',
+        tool_error:'Google Drive dosyayı kabul etmedi: '+esc((e&&e.message)||'')};
+      msg(M[c]||'Drive yanıt vermedi; dosya yine de oluşmuş olabilir. Tekrar denemeden önce Drive\'ınızı kontrol edin.','err'); }
+  }
+  async function copyText(t){ if(window.AndroidBridge && AndroidBridge.copyText(t)==='ok'){ msg('✓ Özet panoya kopyalandı.','ok'); return; }
+    const iosC = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ukd;
+    if(iosC){ iosC.postMessage({action:'copy', text:t}); msg('✓ Özet panoya kopyalandı.','ok'); return; }
+    try{ await navigator.clipboard.writeText(t); msg('✓ Özet panoya kopyalandı.','ok'); }catch(e){ msg('Kopyalanamadı – tarayıcı izin vermedi.','err'); } }
+
+  function open(def){
+    $('xScope').innerHTML=scopeList().map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    $('xScope').value=def; msg(''); $('xMail').style.display='none';
+    $('xModal').querySelector('[data-x="drive"]').disabled=false;
+    $('xModal').classList.add('open');
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-export]'); if(!b) return;
+    let d=b.dataset.export;
+    if(d==='detail'){ const v=$('dSel').value; d=v&&v!=='current'?'t:'+v:'current'; }
+    open(d);
+  });
+  $('xClose').onclick=()=>$('xModal').classList.remove('open');
+  $('xModal').addEventListener('click',e=>{ if(e.target.id==='xModal') $('xModal').classList.remove('open'); });
+  function mailHref(){ const sel=resolve($('xScope').value); let body=textOf(sel); if(body.length>1800) body=body.slice(0,1800)+'\n…(devamı için Excel dosyasına bakın)';
+    return `mailto:${encodeURIComponent($('xTo').value.trim())}?subject=${encodeURIComponent('Orhaniyespor UKD – '+sel.label)}&body=${encodeURIComponent(body)}`; }
+  $('xTo').addEventListener('input',()=>$('xMailLink').href=mailHref());
+  $('xScope').addEventListener('change',()=>{ msg(''); if($('xMail').style.display!=='none') $('xMailLink').href=mailHref(); });
+  $('xMailCopy').onclick=()=>copyText(textOf(resolve($('xScope').value)));
+  $('xModal').querySelector('.xgrid').addEventListener('click', async e=>{
+    const t=e.target.closest('[data-x]'); if(!t||busy) return; const sel=resolve($('xScope').value); const x=t.dataset.x;
+    $('xMail').style.display = x==='mail' ? 'block':'none';
+    if(x==='mail'){ msg(''); $('xMailLink').href=mailHref(); return; }
+    if(x==='copy') return copyText(textOf(sel));
+    if(x==='whatsapp'){ let tx=textOf(sel); if(tx.length>3000) tx=tx.slice(0,3000)+'\n…';
+      msg(`<a class="btn green" href="https://wa.me/?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">💬 WhatsApp'ta Aç</a> <span class="muted">WhatsApp açılmazsa <b>Kopyala</b> ile metni alıp yapıştırın.</span>`); return; }
+    busy=true; try{ if(x==='excel') await saveFile(sel,false); else if(x==='phone') await saveFile(sel,true); else if(x==='drive') await toDrive(sel); } finally{ busy=false; }
+  });
+  $('bJson').onclick=async()=>{
+    const fn=`Orhaniyespor UKD Yedek ${fileDate()}.json`, body=JSON.stringify({settings:S.settings,players:S.players,tournaments:S.tournaments,current:S.current},null,1);
+    const iosJ = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ukd;
+    if(iosJ){ iosJ.postMessage({action:'save', filename:fn, base64:b64(new TextEncoder().encode(body)), mime:'application/json'}); return; }
+    if(window.AndroidBridge){ toast(AndroidBridge.saveFile(fn,b64(new TextEncoder().encode(body)),'application/json')==='ok'?'Yedek İndirilenler klasörüne kaydedildi':'Yedek kaydedilemedi'); return; }
+    if(!downloads){ toast(plainDownload(fn,body,'application/json')?'Yedek dosyası indirildi':'Yedek kaydedilemedi'); return; }
+    try{ await downloads.save({filename:fn, data:body}); toast('Yedek dosyası kaydedildi'); }
+    catch(e){ if(!(e&&e.code==='declined')) toast('Yedek kaydedilemedi'); }
+  };
+})();
+
+
+/* =========== GITHUB'A OTOMATİK KAYIT =========== */
+(function github(){
+  const GHKEY = KEY+'-github';
+  let cfg = {repo:'', path:'ukd-kayitlar.json', branch:'main', token:'', auto:'on', last:0, lastErr:''};
+  try{ cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(GHKEY)||'{}')); }catch(e){}
+  let sha=null, timer=null, busy=false, again=false, lastSent=null;
+  const saveCfg=()=>{ try{ localStorage.setItem(GHKEY, JSON.stringify(cfg)); }catch(e){} };
+  const ready=()=>cfg.repo && /^[\w.-]+\/[\w.-]+$/.test(cfg.repo) && cfg.token && cfg.path;
+  const api=p=>`https://api.github.com/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
+  const hdr=()=>({'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+  function u8b64(str){ const u=new TextEncoder().encode(str); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+  function b64u8(b){ const bin=atob(b.replace(/\s/g,'')); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new TextDecoder().decode(u); }
+  function payload(){ return JSON.stringify({app:'Orhaniyespor UKD Hesaplama', kaydedildi:new Date().toISOString(), settings:S.settings, players:S.players, tournaments:S.tournaments, log:S.log.slice(0,500)}, null, 1); }
+  function say(t,kind){ const m=$('ghMsg'); if(m){ m.innerHTML=t; m.style.color = kind==='err'?'#ff9da1':kind==='ok'?'#7fe29a':''; } }
+  function errText(st, body){
+    if(st===401) return 'Erişim anahtarı geçersiz ya da süresi dolmuş.';
+    if(st===403) return 'Anahtarın bu depoya yazma izni yok (Contents: Read and write gerekli).';
+    if(st===404) return 'Depo bulunamadı ya da anahtarın bu depoya erişimi yok. Depo adını kontrol edin.';
+    if(st===409) return 'Dosya başka bir cihazdan aynı anda değişti; tekrar denenecek.';
+    if(st===422) return 'GitHub isteği kabul etmedi: '+esc((body&&body.message)||'');
+    return 'GitHub\'a ulaşılamadı (internet bağlantısını kontrol edin).';
+  }
+  async function getFile(){
+    const r = await fetch(api()+'?ref='+encodeURIComponent(cfg.branch||'main'), {headers:hdr(), cache:'no-store'});
+    if(r.status===404){ const j=await r.json().catch(()=>({})); if(/Not Found/i.test(j.message||'')){ const rr=await fetch(`https://api.github.com/repos/${cfg.repo}`,{headers:hdr()}); if(rr.ok) return null; } throw {st:404}; }
+    if(!r.ok) throw {st:r.status, body:await r.json().catch(()=>null)};
+    return r.json();
+  }
+  async function push(force){
+    if(!ready()) return;
+    if(busy){ again=true; return; }
+    const body=payload(); const core=body.replace(/"kaydedildi":"[^"]*",?/,'');
+    if(!force && core===lastSent) return;
+    busy=true; render('Kaydediliyor…');
+    try{
+      if(sha===null){ const f=await getFile(); sha = f ? f.sha : ''; }
+      const put = async ()=> fetch(api(), {method:'PUT', headers:Object.assign({'Content-Type':'application/json'},hdr()),
+        body:JSON.stringify(Object.assign({message:'Otomatik kayıt – '+new Date().toLocaleString('tr-TR'), content:u8b64(body), branch:cfg.branch||'main'}, sha?{sha}:{}))});
+      let r = await put();
+      if(r.status===409 || r.status===422){ const f=await getFile(); sha=f?f.sha:''; r=await put(); }
+      if(!r.ok) throw {st:r.status, body:await r.json().catch(()=>null)};
+      const j=await r.json(); sha=j.content&&j.content.sha||sha; lastSent=core; cfg.last=Date.now(); cfg.lastErr=''; saveCfg();
+      render(); if(force) say('✓ GitHub\'a kaydedildi: <b>'+esc(cfg.repo)+'/'+esc(cfg.path)+'</b>','ok');
+    }catch(e){ cfg.lastErr=errText(e&&e.st, e&&e.body); saveCfg(); render(); say('✗ '+cfg.lastErr,'err'); sha=null; }
+    finally{ busy=false; if(again){ again=false; schedule(); } }
+  }
+  function schedule(){ if(!ready() || cfg.auto!=='on') return; clearTimeout(timer); timer=setTimeout(()=>push(false), 4000); render('Bekliyor…'); }
+  window.__ghSync = schedule;
+  function render(state){
+    const pill=$('ghState'); if(!pill) return;
+    const on = ready() && cfg.auto==='on';
+    pill.textContent = state || (!ready()?'Kapalı':cfg.lastErr?'Hata':on?(cfg.last?'Açık · son kayıt '+new Date(cfg.last).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'Açık'):'Elle');
+    pill.style.background = cfg.lastErr ? 'rgba(227,38,47,.35)' : on ? 'rgba(52,195,90,.3)' : '';
+  }
+  window.__ghRender = ()=>{ $('ghRepo').value=cfg.repo; $('ghPath').value=cfg.path; $('ghBranch').value=cfg.branch; $('ghToken').value=cfg.token; $('ghAuto').value=cfg.auto; render(); if(cfg.lastErr) say('✗ '+cfg.lastErr,'err'); };
+  function readForm(){ cfg.repo=$('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''); cfg.path=$('ghPath').value.trim()||'ukd-kayitlar.json';
+    cfg.branch=$('ghBranch').value.trim()||'main'; cfg.token=$('ghToken').value.trim(); cfg.auto=$('ghAuto').value; sha=null; lastSent=null; saveCfg(); }
+  $('ghSave').onclick = async ()=>{
+    readForm(); if(!ready()){ say('Depo (kullanici/depo) ve erişim anahtarını girin.','err'); render(); return; }
+    say('Bağlantı deneniyor…');
+    try{ const f=await getFile(); sha=f?f.sha:''; say(f?'✓ Bağlantı başarılı. Depoda kayıt dosyası var: başka cihazdan geldiyseniz <b>GitHub\'dan Yükle</b>\'ye basın.':'✓ Bağlantı başarılı. İlk kayıt şimdi oluşturuluyor…','ok');
+      logEvent('GitHub otomatik kaydı ayarlandı: '+cfg.repo); save(); if(!f) await push(true); }
+    catch(e){ cfg.lastErr=errText(e&&e.st,e&&e.body); saveCfg(); say('✗ '+cfg.lastErr,'err'); }
+    render();
+  };
+  $('ghPushNow').onclick = ()=>{ readForm(); if(!ready()){ say('Önce depo ve erişim anahtarını girin.','err'); return; } push(true); };
+  $('ghPull').onclick = async ()=>{
+    readForm(); if(!ready()){ say('Önce depo ve erişim anahtarını girin.','err'); return; }
+    say('GitHub\'dan okunuyor…');
+    try{ const f=await getFile(); if(!f){ say('Depoda henüz kayıt dosyası yok.','err'); return; }
+      const d=JSON.parse(b64u8(f.content||'')); sha=f.sha;
+      if(!Array.isArray(d.players)||!Array.isArray(d.tournaments)) throw {st:0};
+      confirmDo('GitHub\'daki kayıtlar yüklensin mi?', `${d.players.length} sporcu ve ${d.tournaments.length} turnuva bu cihazdaki verilerin yerine geçecek (bu cihazın verisi önce otomatik yedeklenir). Son kayıt: ${d.kaydedildi?new Date(d.kaydedildi).toLocaleString('tr-TR'):'-'}`,'Yükle',()=>{
+        lastSnapAt=0; autoSnapshot(true);
+        S.settings=Object.assign({k:20,cap:350,ask:'ask'},d.settings||{}); S.players=d.players; S.tournaments=d.tournaments;
+        if(Array.isArray(d.log)) S.log=d.log; logEvent('GitHub\'dan kayıtlar yüklendi ('+d.players.length+' sporcu, '+d.tournaments.length+' turnuva)');
+        lastSent=null; save(); renderSettings(); say('✓ Kayıtlar yüklendi.','ok'); });
+    }catch(e){ say('✗ '+(e&&e.st?errText(e.st,e.body):'Kayıt dosyası okunamadı.'),'err'); }
+  };
+  if(ready() && cfg.auto==='on') setTimeout(()=>push(false), 3000);
+})();
+
+if(window.__PWA && 'serviceWorker' in navigator && location.protocol==='https:'){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} }
+window.__appBack=function(){
+  const m=document.querySelector('.modal.open'); if(m){ m.classList.remove('open'); return true; }
+  if(currentRoute!=='anasayfa'){ navigate('anasayfa'); return true; }
+  return false;
+};
+route();
+try{ document.getElementById('bootWarn').style.display='none'; }catch(e){}
+})();
+</script>
+</body>
+</html>

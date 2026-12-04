@@ -19,6 +19,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Uygulama içeriğini üret
+        run: python3 tools/build.py
+
       - name: Android SDK lisanslarını kabul et
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
