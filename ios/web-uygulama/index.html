@@ -1227,6 +1227,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('modal').classL
       if(!canStore){ setStatus('warn','Önizleme modu – veriler kaydedilmez. Dosyayı tarayıcıda açın.'); toast('Bu ekranda veriler kaydedilmiyor: dosyayı Safari/Chrome ile açın'); return; }
       const isIOSApp = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ukd) || window.navigator.standalone===true;
       setStatus((window.AndroidBridge||isIOSApp)?'ok':'warn', window.AndroidBridge ? 'Android uygulaması – veriler bu telefonda' : isIOSApp ? 'iPhone uygulaması – veriler bu cihazda' : window.__STANDALONE ? 'Çevrimdışı sürüm – veriler bu cihazda' : 'Bulut kapalı – veriler yalnızca bu cihazda'); return; }
+    try{ const gp=$('ghPanel'); if(gp) gp.style.display='none'; }catch(e){} // Claude bulutu kullanılırken GitHub kaydına gerek yok
     let user=null; try{ user=await claude.use('user'); }catch(e){}
     if(user){
       try{ uidUser = await user.id(); }catch(e){}
