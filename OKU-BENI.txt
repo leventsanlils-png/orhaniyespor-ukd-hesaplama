@@ -1,0 +1,9 @@
+ORHANİYESPOR UKD HESAPLAMA – iPhone / iPad WEB UYGULAMASI
+
+1) Bu klasördeki dosyaları bir web adresine yükleyin (ücretsiz seçenekler):
+   • Netlify Drop: app.netlify.com/drop sayfasına bu klasörü sürükleyin → size bir adres verir.
+   • GitHub Pages: yeni bir depoya dosyaları yükleyin → Settings → Pages → main dalını seçin.
+2) iPhone/iPad'de o adresi SAFARİ ile açın.
+3) Paylaş düğmesi → "Ana Ekrana Ekle" → Ekle.
+4) Ana ekranda kulüp logolu "UKD Hesapla" simgesi oluşur. Tam ekran açılır, internetsiz de çalışır.
+   Veriler cihazda saklanır. Başka cihaza taşımak için: Hızlı, Kolay ve Güvenilir → Yedekleme.
